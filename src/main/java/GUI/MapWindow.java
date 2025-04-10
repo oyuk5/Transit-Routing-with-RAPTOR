@@ -54,30 +54,13 @@ public class MapWindow
 
         mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursor(mapViewer));
 
-        JPanel panel = new JPanel();
-        JLabel label = new JLabel("Choose an option");
-
-        String[] tfLabels = new String[]{"Plan journey", "Heatmap", "Activate/deactivate stops"};
-
-        final JComboBox combo = new JComboBox(tfLabels);
-        combo.addItemListener(new ItemListener()
-        {
-            @Override
-            public void itemStateChanged(ItemEvent e)
-            {
-                System.out.println(mapViewer.getViewportBounds());
-                System.out.println(mapViewer.getZoom());
-            }
-        });
-
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.add(label);
-        panel.add(combo);
+        JPanel controlPanel = new ControlPanel();
+        
 
         // Display the viewer in a JFrame
         JFrame frame = new JFrame("RoutePlanner GUI");
         frame.setLayout(new BorderLayout());
-        frame.add(panel, BorderLayout.WEST);
+        frame.add(controlPanel, BorderLayout.WEST);
         frame.add(mapViewer);
         frame.setSize(800, 600);
         frame.setMinimumSize(frame.getSize());
