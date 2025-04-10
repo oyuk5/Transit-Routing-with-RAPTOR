@@ -21,16 +21,11 @@ import javax.smartcardio.Card;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.OSMTileFactoryInfo;
-import org.jxmapviewer.input.PanMouseInputListener;
-import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
-import org.jxmapviewer.viewer.DefaultTileFactory;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.TileFactory;
-import org.jxmapviewer.viewer.TileFactoryInfo;
-
 public abstract class ActionPanel extends JPanel{
+
+    public ActionPanel() {
+        initComponents();
+    }
 
     public abstract String getName();
     public abstract void initComponents();

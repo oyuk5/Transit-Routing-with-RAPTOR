@@ -6,6 +6,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -81,8 +82,6 @@ public class ControlPanel extends JPanel {
         dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.Y_AXIS));
         dialogPanel.add(label);
         dialogPanel.add(combo);
-
-
 
         setLayout(new BorderLayout());
         add(dialogPanel, BorderLayout.NORTH);

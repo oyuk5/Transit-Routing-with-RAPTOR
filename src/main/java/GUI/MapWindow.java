@@ -22,17 +22,10 @@ import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactory;
 import org.jxmapviewer.viewer.TileFactoryInfo;
 
-/**
- * This example demonstrate the use of different {@link TileFactory} elements.
- * @author Martin Steiger
- */
+
 public class MapWindow
 {
-    /**
-     * @param args the program args (ignored)
-     */
-    public static void main(String[] args)
-    {
+    public void initGUI(){
         // Setup JXMapViewer
         final JXMapViewer mapViewer = new JXMapViewer();
         mapViewer.setLayout(new BorderLayout());
