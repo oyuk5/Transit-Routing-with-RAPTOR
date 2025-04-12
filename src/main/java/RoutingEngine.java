@@ -2,11 +2,14 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.sql.SQLException;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
+
+import DB.ZipToDatabase;
 
 public class RoutingEngine {
     private JSONReader requestReader =
@@ -14,8 +17,9 @@ public class RoutingEngine {
     private JSONWriter<OutputStreamWriter> responseWriter =
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
-    public static void main(String[] args) throws IOException {
-        new RoutingEngine().run();
+    public static void main(String[] args) throws IOException, SQLException {
+        ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
+        //new RoutingEngine().run();
     }
 
     public void run() throws IOException {
