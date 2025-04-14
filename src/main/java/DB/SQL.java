@@ -7,7 +7,7 @@ import java.sql.Statement;
 
 public class SQL{
     private final String DB_URL = "jdbc:sqlite:DataBases" + File.separator + "gtfs.db";
-    protected Connection connect() throws Exception {
+    public Connection connect() throws Exception {
         return DriverManager.getConnection(DB_URL);
     }
     protected void executeSQL(Connection conn, String sql) throws Exception {

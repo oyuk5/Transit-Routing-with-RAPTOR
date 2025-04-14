@@ -1,6 +1,9 @@
 package DB;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.util.ArrayList;
 
 public class GTFSDatabaseCreator extends SQL {
 
@@ -118,5 +121,7 @@ public class GTFSDatabaseCreator extends SQL {
             );
         """;
         executeSQL(conn, createCalendarTable);
+        
     }
+
 }

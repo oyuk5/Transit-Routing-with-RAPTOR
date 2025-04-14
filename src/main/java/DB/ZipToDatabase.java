@@ -18,22 +18,22 @@ public class ZipToDatabase extends SQL {
     public ZipToDatabase(String zipFilePath) throws SQLException {
         GTFSDatabaseCreator gtfsDatabaseCreator = new GTFSDatabaseCreator();
         try (FileInputStream fis = new FileInputStream(zipFilePath);
-        ZipInputStream zis = new ZipInputStream(fis)) {
-       processZipToDB(zis);
-   } catch (FileNotFoundException e) {
-       System.err.println("Zip file not found: " + zipFilePath);
-       e.printStackTrace();
-       throw new SQLException("Error accessing zip file", e);
-   } catch (IOException e) {
-       System.err.println("Error processing zip file: " + zipFilePath);
-       e.printStackTrace();
-       throw new SQLException("Error processing zip content", e);
-   }
+                ZipInputStream zis = new ZipInputStream(fis)) {
+            processZipToDB(zis);
+        } catch (FileNotFoundException e) {
+            System.err.println("Zip file not found: " + zipFilePath);
+            e.printStackTrace();
+            throw new SQLException("Error accessing zip file", e);
+        } catch (IOException e) {
+            System.err.println("Error processing zip file: " + zipFilePath);
+            e.printStackTrace();
+            throw new SQLException("Error processing zip content", e);
+        }
     }
 
     private void processZipToDB(ZipInputStream zis) throws IOException, SQLException {
         ZipEntry entry;
-        String[] dbNames = {"agency", "routes", "stops", "stop_times", "trips", "calendar"};
+        String[] dbNames = { "agency", "routes", "stops", "stop_times", "trips", "calendar" };
         DBFillTables dbFillTables = new DBFillTables();
         try (Connection conn = connect()) {
             while ((entry = zis.getNextEntry()) != null) {
@@ -51,11 +51,11 @@ public class ZipToDatabase extends SQL {
 
                 // Process the buffered content
                 try (ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
-                     InputStreamReader isr = new InputStreamReader(bais);
-                     BufferedReader br = new BufferedReader(isr)) {
+                        InputStreamReader isr = new InputStreamReader(bais);
+                        BufferedReader br = new BufferedReader(isr)) {
                     String tableName = entry.getName().replace(".txt", "");
 
-                    if (Arrays.asList(dbNames).contains(tableName)){
+                    if (Arrays.asList(dbNames).contains(tableName)) {
 
                         dbFillTables.fillTable(conn, tableName, br);
                         System.out.println("Table " + tableName + " filled successfully.");

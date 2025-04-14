@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DBFillTables {
+    private final DBManager dbInfo = new DBManager();
 
     private final int batchSize = 5000;
 
@@ -25,7 +26,7 @@ public class DBFillTables {
             }
             csvHeaders.set(0, csvHeaders.get(0).substring(1));
 
-            ArrayList<String> columnsInTable = getTableColumns(conn, tableName);
+            ArrayList<String> columnsInTable = dbInfo.getTableColumns(conn, tableName);
 
             // Find the corresponding columns in the table
             ArrayList<Integer> columnMapping = createColumnMapping(csvHeaders, columnsInTable);
@@ -92,23 +93,11 @@ public class DBFillTables {
         if (input == null) {
             return "";
         }
-
         return input
                 .replace("?", "")
                 .replace("\"", "")
                 .replace("'", "")
                 .trim();
-    }
-
-    private ArrayList<String> getTableColumns(Connection conn, String tableName) throws Exception {
-        ArrayList<String> columns = new ArrayList<>();
-        DatabaseMetaData metaData = conn.getMetaData();
-        try (ResultSet rs = metaData.getColumns(null, null, tableName, null)) {
-            while (rs.next()) {
-                columns.add(rs.getString("COLUMN_NAME"));
-            }
-        }
-        return columns;
     }
 
     private ArrayList<Integer> createColumnMapping(List<String> csvHeaders, List<String> tableColumns) {
