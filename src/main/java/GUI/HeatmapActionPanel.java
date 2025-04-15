@@ -23,8 +23,8 @@ import javax.swing.BoxLayout;
 
 public class HeatmapActionPanel extends ActionPanel {
 
-    public HeatmapActionPanel() {
-        super();
+    public HeatmapActionPanel(MediatorGUI mediator) {
+        super(mediator);
     }
 
     @Override

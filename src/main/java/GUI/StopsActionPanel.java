@@ -23,8 +23,8 @@ import javax.swing.BoxLayout;
 
 public class StopsActionPanel extends ActionPanel {
 
-    public StopsActionPanel() {
-        super();
+    public StopsActionPanel(MediatorGUI mediator) {
+        super(mediator);
     }
 
     @Override

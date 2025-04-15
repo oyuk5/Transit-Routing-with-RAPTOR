@@ -23,10 +23,21 @@ import javax.swing.BoxLayout;
 
 public abstract class ActionPanel extends JPanel{
 
-    public ActionPanel() {
+    private MediatorGUI mediator;
+
+    public ActionPanel(MediatorGUI mediator) {
+        setMediator(mediator);
         initComponents();
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
     }
 
     public abstract String getName();
     public abstract void initComponents();
+
+    public void setMediator(MediatorGUI mediator) {
+        this.mediator = mediator;
+    }
+    public MediatorGUI getMediator() {
+        return mediator;
+    }
 }

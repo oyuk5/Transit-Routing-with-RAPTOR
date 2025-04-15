@@ -33,9 +33,10 @@ import org.jxmapviewer.viewer.TileFactoryInfo;
 
 public class ControlPanel extends JPanel {
 
+    private MediatorGUI mediator;
 
-
-    public ControlPanel(){
+    public ControlPanel(MediatorGUI mediator) {
+        this.mediator = mediator;
         initComponents();
     }
 
@@ -43,9 +44,9 @@ public class ControlPanel extends JPanel {
         // Initialize components here
 
         List<ActionPanel> actionPanelList = new ArrayList<>();
-        actionPanelList.add(new RouteActionPanel());
-        actionPanelList.add(new HeatmapActionPanel());
-        actionPanelList.add(new StopsActionPanel()); 
+        actionPanelList.add(new RouteActionPanel(mediator));
+        actionPanelList.add(new HeatmapActionPanel(mediator));
+        actionPanelList.add(new StopsActionPanel(mediator)); 
 
         
         CardLayout cardLayout = new CardLayout();

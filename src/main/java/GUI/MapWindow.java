@@ -25,10 +25,17 @@ import org.jxmapviewer.viewer.TileFactoryInfo;
 
 public class MapWindow
 {
+
+    private MediatorGUI mediator = new MediatorGUI();
+
+
+
     public void initGUI(){
         // Setup JXMapViewer
-        final JXMapViewer mapViewer = new JXMapViewer();
+        JXMapViewer mapViewer = new JXMapViewer();
         mapViewer.setLayout(new BorderLayout());
+
+        mediator.setMapViewer(mapViewer);
 
         TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
         DefaultTileFactory osmFactory = new DefaultTileFactory(osmInfo);
@@ -44,10 +51,14 @@ public class MapWindow
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
-
         mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursor(mapViewer));
 
-        JPanel controlPanel = new ControlPanel();
+        ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
+        mapViewer.addMouseListener(cma);
+
+        mediator.setClickMapAdapter(cma);
+
+        JPanel controlPanel = new ControlPanel(mediator);
         
 
         // Display the viewer in a JFrame

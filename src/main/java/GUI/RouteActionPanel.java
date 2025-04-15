@@ -1,6 +1,7 @@
 package GUI;
 
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -17,14 +18,17 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
+
+import models.Coordinates;
+
 import javax.smartcardio.Card;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 
 public class RouteActionPanel extends ActionPanel {
 
-    public RouteActionPanel() {
-        super();
+    public RouteActionPanel(MediatorGUI mediator) {
+        super(mediator);
     }
 
     @Override
@@ -35,8 +39,41 @@ public class RouteActionPanel extends ActionPanel {
     @Override
     public void initComponents() {
         // Initialize components here
-        JLabel label = new JLabel("This is a route planner");
-        add(label);
+        
+        add(Box.createVerticalStrut(20));
+
+        JLabel startLabel = new JLabel("Start Coordinate:");
+        startLabel.setAlignmentX(LEFT_ALIGNMENT);
+        add(startLabel);
+
+        ChooseCoordinatePanel startCoordinatePanel = new ChooseCoordinatePanel(getMediator());
+        add(startCoordinatePanel);
+
+
+        add(Box.createVerticalStrut(30));
+
+        JLabel endLabel = new JLabel("Start Coordinate:");
+        startLabel.setAlignmentX(LEFT_ALIGNMENT);
+        add(endLabel);
+
+        ChooseCoordinatePanel endCoordinatePanel = new ChooseCoordinatePanel(getMediator());
+        add(endCoordinatePanel);
+
+        add(Box.createVerticalStrut(30));
+
+        JButton planRouteButton = new JButton("Plan Route");
+        planRouteButton.setAlignmentX(LEFT_ALIGNMENT);
+        planRouteButton.addActionListener(e -> {
+            // Implement the action to plan the route here
+            Coordinates startCoordinates = startCoordinatePanel.getCoordinates();
+            Coordinates endCoordinates = endCoordinatePanel.getCoordinates();
+            if(startCoordinates == null || endCoordinates == null) {
+                System.out.println("Please select valid coordinates.");
+            } else {
+                System.out.println("Planning route from " + startCoordinatePanel.getCoordinates() + " to " + endCoordinatePanel.getCoordinates());
+            }
+        });
+        add(planRouteButton);
     }
 
 }
