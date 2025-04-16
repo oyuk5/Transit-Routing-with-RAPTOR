@@ -1,6 +1,7 @@
 package GUI;
 
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -17,6 +18,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
+
+import models.Coordinates;
+
 import javax.smartcardio.Card;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -34,9 +38,29 @@ public class HeatmapActionPanel extends ActionPanel {
 
     @Override
     public void initComponents() {
-        // Initialize components here
-        JLabel label = new JLabel("This is a heatmap panel");
-        add(label);
+        add(Box.createVerticalStrut(20));
+
+        JLabel startLabel = new JLabel("Source point coordinates:");
+        startLabel.setAlignmentX(LEFT_ALIGNMENT);
+        add(startLabel);
+
+        ChooseCoordinatePanel coordinatePanel = new ChooseCoordinatePanel(getMediator());
+        add(coordinatePanel);
+
+        add(Box.createVerticalStrut(30));
+
+        JButton drawHeatmapButton = new JButton("Draw heatmap");
+        drawHeatmapButton.setAlignmentX(LEFT_ALIGNMENT);
+        drawHeatmapButton.addActionListener(e -> {
+            // Implement the action to plan the route here
+            Coordinates coordinates = coordinatePanel.getCoordinates();
+            if(coordinates == null) {
+                System.out.println("Please select valid coordinates.");
+            } else {
+                System.out.println("Drawing heatmap from " + coordinates);
+            }
+        });
+        add(drawHeatmapButton);
     }
 
 }

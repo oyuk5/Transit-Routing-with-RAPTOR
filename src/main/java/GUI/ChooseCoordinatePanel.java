@@ -57,28 +57,30 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
         setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 5, 5, 5)); // padding
         setBackground(Color.LIGHT_GRAY);
 
-        JLabel labelLon = new JLabel("Longitude:");
-        labelLon.setAlignmentX(LEFT_ALIGNMENT);
-        add(labelLon);
+        
 
-        // TextField 1
-        textFieldLon = new JTextField(15);
-        textFieldLon.setMaximumSize(textFieldLon.getPreferredSize());
-        textFieldLon.setAlignmentX(LEFT_ALIGNMENT);
-        add(textFieldLon);
-
-        add(Box.createVerticalStrut(10)); // spacing
-
-        // Label 2
         JLabel labelLat = new JLabel("Latitude:");
         labelLat.setAlignmentX(LEFT_ALIGNMENT);
         add(labelLat);
 
-        // TextField 2
+        
         textFieldLat = new JTextField(15);
         textFieldLat.setMaximumSize(textFieldLat.getPreferredSize());
         textFieldLat.setAlignmentX(LEFT_ALIGNMENT);
         add(textFieldLat);
+
+        add(Box.createVerticalStrut(10)); // spacing
+
+        
+        JLabel labelLon = new JLabel("Longitude:");
+        labelLon.setAlignmentX(LEFT_ALIGNMENT);
+        add(labelLon);
+
+        
+        textFieldLon = new JTextField(15);
+        textFieldLon.setMaximumSize(textFieldLon.getPreferredSize());
+        textFieldLon.setAlignmentX(LEFT_ALIGNMENT);
+        add(textFieldLon);
 
         add(Box.createVerticalStrut(15)); // spacing
 
@@ -98,8 +100,8 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
 
     public Coordinates getCoordinates() {
         // TODO: insert check for existance and for being float
-        String latText = textFieldLon.getText();
-        String lonText = textFieldLat.getText();
+        String latText = textFieldLat.getText();
+        String lonText = textFieldLon.getText();
         float latitude = 0, longitude = 0;
         try {
             latitude = Float.parseFloat(latText);

@@ -21,6 +21,6 @@ public class Coordinates {
     }
 
     public String toString() {
-        return latitude + ", " + longitude;
+        return "Coordinates{latitude='" + latitude + "' longitude=" + longitude + "}";
     }
 }

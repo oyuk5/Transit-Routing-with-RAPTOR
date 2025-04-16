@@ -52,7 +52,7 @@ public class RouteActionPanel extends ActionPanel {
 
         add(Box.createVerticalStrut(30));
 
-        JLabel endLabel = new JLabel("Start Coordinate:");
+        JLabel endLabel = new JLabel("End Coordinate:");
         startLabel.setAlignmentX(LEFT_ALIGNMENT);
         add(endLabel);
 
@@ -70,7 +70,8 @@ public class RouteActionPanel extends ActionPanel {
             if(startCoordinates == null || endCoordinates == null) {
                 System.out.println("Please select valid coordinates.");
             } else {
-                System.out.println("Planning route from " + startCoordinatePanel.getCoordinates() + " to " + endCoordinatePanel.getCoordinates());
+                System.out.println("Planning route from " + startCoordinates + " to " + endCoordinates);
+                // plan route
             }
         });
         add(planRouteButton);
