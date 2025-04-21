@@ -29,6 +29,7 @@ public abstract class ActionPanel extends JPanel{
         setMediator(mediator);
         initComponents();
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 5, 5, 5)); // padding
     }
 
     public abstract String getName();
@@ -40,4 +41,9 @@ public abstract class ActionPanel extends JPanel{
     public MediatorGUI getMediator() {
         return mediator;
     }
+    public void clearComponents(){
+        removeAll();
+        revalidate();
+        repaint();
+    };
 }

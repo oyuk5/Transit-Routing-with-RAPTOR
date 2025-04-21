@@ -63,4 +63,9 @@ public class HeatmapActionPanel extends ActionPanel {
         add(drawHeatmapButton);
     }
 
+    @Override
+    public void clearComponents() {
+        
+    }
+
 }

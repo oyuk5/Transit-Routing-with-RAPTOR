@@ -121,4 +121,9 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
         textFieldLat.setText(String.valueOf(coordinates.getLatitude()));
     }
 
+    public void clearComponents() {
+        textFieldLon.setText("");
+        textFieldLat.setText("");
+    }
+
 }
