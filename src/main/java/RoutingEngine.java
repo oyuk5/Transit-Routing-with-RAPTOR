@@ -19,10 +19,10 @@ public class RoutingEngine {
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
     public static void main(String[] args) throws Exception {
+        lastFunctionToDeleteTableValues();
         ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
         FindTrips findTrips = new FindTrips();
         findTrips.example();
-        //lastFunctionToDeleteTableValues();
         //new RoutingEngine().run();
     }
 
