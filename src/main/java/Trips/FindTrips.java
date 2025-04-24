@@ -18,17 +18,10 @@ public class FindTrips{
         }
         String dbFilePath = "DataBases\\gtfs.db"; 
 
-        String originStopId = "8262";    
+        String originStopId = "10539";    
         String destinationStopId = "6650"; 
 
         String departureTime = "04:42:00";  
-
-        System.out.println("=== Запуск алгоритма RAPTOR ===");
-        System.out.println("База данных: " + dbFilePath);
-        System.out.println("Отправление: " + originStopId);
-        System.out.println("Назначение: " + destinationStopId);
-        System.out.println("Время отправления: " + departureTime);
-        System.out.println("---------------------------------");
 
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);

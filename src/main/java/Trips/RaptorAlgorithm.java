@@ -55,7 +55,7 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
                 // Step 1: Find routes serving the marked stops
                 Map<String, Set<String>> routesToProcess = raptorHeleperMethods
                         .getRoutesServingStops(previousMarkedStops);
-                System.out.println("Found" + routesToProcess.size() + " routes");
+                System.out.println("Found " + routesToProcess.size() + " routes");
 
                 // Step 2: Process each route
                 for (Map.Entry<String, Set<String>> entry : routesToProcess.entrySet()) {

@@ -9,7 +9,7 @@ import java.util.List;
 
 public class TransferPopulator {
 
-    private static final int MAX_TRANSFER_TIME_SECONDS = 20 * 60; 
+    private static final int MAX_TRANSFER_TIME_SECONDS = 5 * 60; 
 
     public void populateTransfersTable(Connection conn, double walkingSpeedMps) throws SQLException {
         List<Stop> stops = loadStops(conn);

@@ -10,7 +10,7 @@ import com.leastfixedpoint.json.JSONWriter; // Replace 'your.package.name' with 
 
 import DB.DBManager;
 import DB.ZipToDatabase;
-import Trips.FindTrips;
+import Trips.FindTrips; 
 
 public class RoutingEngine {
     private JSONReader requestReader =
