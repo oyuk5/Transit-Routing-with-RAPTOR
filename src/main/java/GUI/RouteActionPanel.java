@@ -77,4 +77,9 @@ public class RouteActionPanel extends ActionPanel {
         add(planRouteButton);
     }
 
+    @Override
+    public void clearComponents() {
+        
+    }
+
 }

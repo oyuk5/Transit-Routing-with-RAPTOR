@@ -35,6 +35,9 @@ public class MapWindow
         JXMapViewer mapViewer = new JXMapViewer();
         mapViewer.setLayout(new BorderLayout());
 
+        DatabaseAdapterGUI databaseAdapter = new DatabaseAdapterGUI();
+        mediator.setDatabase(databaseAdapter);
+
         mediator.setMapViewer(mapViewer);
 
         TileFactoryInfo osmInfo = new OSMTileFactoryInfo();

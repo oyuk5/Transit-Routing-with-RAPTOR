@@ -28,6 +28,7 @@ public class MediatorGUI {
 
     private JXMapViewer mapViewer = null;
     private ClickMapAdapter clickMapAdapter = null;
+    private DatabaseAdapterGUI databaseAdapter = null;
     
 
     public void setMapViewer(JXMapViewer mapViewer) {
@@ -46,6 +47,12 @@ public class MediatorGUI {
         return clickMapAdapter;
     }
 
+    public void setDatabase(DatabaseAdapterGUI databaseAdapter) {
+        this.databaseAdapter = databaseAdapter;
+    }
+    public DatabaseAdapterGUI getDatabase() {
+        return databaseAdapter;
+    }
 
     
 }
