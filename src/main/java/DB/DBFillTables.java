@@ -2,9 +2,7 @@ package DB;
 
 import java.io.BufferedReader;
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +15,8 @@ public class DBFillTables {
         PreparedStatement pstmt = null;
 
         try {
+            TransferPopulator fillTransfersTable = new TransferPopulator();
+            fillTransfersTable.populateTransfersTable(conn, 1.4);
             String headerLine = br.readLine();
 
             String[] csvHeadersArray = headerLine.split(",");

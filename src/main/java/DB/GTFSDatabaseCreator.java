@@ -1,9 +1,6 @@
 package DB;
 
 import java.sql.Connection;
-import java.sql.DatabaseMetaData;
-import java.sql.ResultSet;
-import java.util.ArrayList;
 
 public class GTFSDatabaseCreator extends SQL {
 
@@ -22,6 +19,7 @@ public class GTFSDatabaseCreator extends SQL {
                 createGTFSStopTimesTable(conn);
                 createGTFSTripsTable(conn);
                 createGTFSCalendarTable(conn);
+                createteGTFSTransfersTable(conn);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -123,5 +121,14 @@ public class GTFSDatabaseCreator extends SQL {
         executeSQL(conn, createCalendarTable);
         
     }
-
+    private void createteGTFSTransfersTable(Connection conn) throws Exception {
+        String createTransfersTable = """
+            CREATE TABLE IF NOT EXISTS transfers (
+                from_stop_id TEXT NOT NULL,
+                to_stop_id TEXT NOT NULL,
+                min_transfer_time INTEGER
+            );
+        """;
+        executeSQL(conn, createTransfersTable);
+    }
 }

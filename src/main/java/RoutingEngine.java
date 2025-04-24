@@ -5,11 +5,12 @@ import java.io.OutputStreamWriter;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
-import com.leastfixedpoint.json.JSONSyntaxError;
-import com.leastfixedpoint.json.JSONWriter;
+import com.leastfixedpoint.json.JSONSyntaxError; // Replace 'your.package.name' with the actual package name of ZipToDatabase
+import com.leastfixedpoint.json.JSONWriter; // Replace 'your.package.name' with the actual package name of FindTrips
 
 import DB.DBManager;
 import DB.ZipToDatabase;
+import Trips.FindTrips;
 
 public class RoutingEngine {
     private JSONReader requestReader =
@@ -19,7 +20,9 @@ public class RoutingEngine {
 
     public static void main(String[] args) throws Exception {
         ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
-        lastFunctionToDeleteTableValues();
+        FindTrips findTrips = new FindTrips();
+        findTrips.example();
+        //lastFunctionToDeleteTableValues();
         //new RoutingEngine().run();
     }
 

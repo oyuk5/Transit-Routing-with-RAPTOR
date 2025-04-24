@@ -1,0 +1,29 @@
+package Trips;
+
+public class TimeUtils {
+    private final int INFINITY = Integer.MAX_VALUE; // Define INFINITY as a constant
+    protected int timeToSeconds(String timeStr) {
+        if (timeStr == null || timeStr.isEmpty()) {
+            return INFINITY;
+        }
+        try {
+            String[] parts = timeStr.split(":");
+            int hours = Integer.parseInt(parts[0]);
+            int minutes = Integer.parseInt(parts[1]);
+            int seconds = Integer.parseInt(parts[2]);
+            return hours * 3600 + minutes * 60 + seconds;
+        } catch (Exception e) {
+            System.err.println("Not possible to retrieve seconds from time" + timeStr + " - " + e.getMessage());
+            return INFINITY;
+        }
+    }
+
+    protected String formatTime(int totalSeconds) {
+         if (totalSeconds == INFINITY) return "INFINITY";
+         int hours = totalSeconds / 3600;
+         int minutes = (totalSeconds % 3600) / 60;
+         int seconds = totalSeconds % 60;
+         return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+     }
+
+}
