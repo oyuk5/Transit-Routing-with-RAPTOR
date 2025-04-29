@@ -1,26 +1,47 @@
 package GUI;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.OverlayLayout;
 import javax.swing.event.MouseInputListener;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactory;
 import org.jxmapviewer.viewer.TileFactoryInfo;
+import org.jxmapviewer.viewer.Waypoint;
+import org.jxmapviewer.viewer.WaypointPainter;
+
+import models.Stop;
 
 
 public class MapWindow
@@ -28,7 +49,12 @@ public class MapWindow
 
     private MediatorGUI mediator = new MediatorGUI();
 
+    
+    private GeoPosition minPoint = new GeoPosition(54.57716, 25.04569); // Minimum point
+    private GeoPosition maxPoint = new GeoPosition(54.82865, 25.5165); // Maximum point
 
+    private GeoPosition startPosition = new GeoPosition(54.702905, 25.281095); // Vilnius
+    private int startZoom = 9; // Initial zoom level
 
     public void initGUI(){
         // Setup JXMapViewer
@@ -40,21 +66,14 @@ public class MapWindow
 
         mediator.setMapViewer(mapViewer);
 
-        TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
+        TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:Viltiles.zip!");
         DefaultTileFactory osmFactory = new DefaultTileFactory(osmInfo);
         mapViewer.setTileFactory(osmFactory);
-
-        GeoPosition vilnius = new GeoPosition(54.6872, 25.2797);
-
-        // Set the focus
-        mapViewer.setZoom(7);
-        mapViewer.setAddressLocation(vilnius);
-
         // Add interactions
         MouseInputListener mia = new PanMouseInputListener(mapViewer);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
-        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursor(mapViewer));
+        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 9));
 
         ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
         mapViewer.addMouseListener(cma);
@@ -63,16 +82,70 @@ public class MapWindow
 
         JPanel controlPanel = new ControlPanel(mediator);
         
+        setBounds(mediator);
+        
 
         // Display the viewer in a JFrame
         JFrame frame = new JFrame("RoutePlanner GUI");
         frame.setLayout(new BorderLayout());
         frame.add(controlPanel, BorderLayout.WEST);
-        frame.add(mapViewer);
+        frame.add(mapViewer, BorderLayout.CENTER);
         frame.setSize(800, 600);
         frame.setMinimumSize(frame.getSize());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
+
+        HashSet<GeoPosition> geoPositions = new HashSet<>();
+        geoPositions.add(minPoint);
+        geoPositions.add(maxPoint);
+
+        mapViewer.zoomToBestFit(geoPositions, 1);
+        
+        startZoom = mapViewer.getZoom();
+        startPosition = mapViewer.getCenterPosition();
+        drawWaypoints(mediator);
+    }
+
+    private void setBounds(MediatorGUI mediator) {
+        // Set the bounds of the map viewer to the specified coordinates
+        JXMapViewer mapViewer = mediator.getMapViewer();
+        mapViewer.addPropertyChangeListener("centerPosition", evt -> {
+            GeoPosition center = mapViewer.getCenterPosition();
+        
+            double lat = Math.min(Math.max(center.getLatitude(), minPoint.getLatitude()), maxPoint.getLatitude());
+            double lon = Math.min(Math.max(center.getLongitude(), minPoint.getLongitude()), maxPoint.getLongitude());
+        
+            if (lat != center.getLatitude() || lon != center.getLongitude()) {
+                mapViewer.setCenterPosition(new GeoPosition(lat, lon));
+            }
+        });
+    }
+    private void drawWaypoints(MediatorGUI mediator){
+        JXMapViewer mapViewer = mediator.getMapViewer();
+        List<Stop> allStops = null;
+        try {
+            allStops = mediator.getDatabase().getStops();
+        } catch (SQLException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        List<GeoPosition> geoPositionsList = new ArrayList<>();
+        for (Stop stop : allStops) {
+            geoPositionsList.add(new GeoPosition(stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude()));
+        }
+        Set<Waypoint> waypoints = new HashSet<Waypoint>();
+        for (GeoPosition geoPosition : geoPositionsList) {
+            waypoints.add(new DefaultWaypoint(geoPosition));
+        }
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
+        waypointPainter.setWaypoints(waypoints);
+
+        // Create a compound painter that uses both the route-painter and the waypoint-painter
+        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
+        painters.add(waypointPainter);
+
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<JXMapViewer>(painters);
+        mapViewer.setOverlayPainter(painter);
     }
 
 }
