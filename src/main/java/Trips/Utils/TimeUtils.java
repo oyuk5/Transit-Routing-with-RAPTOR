@@ -1,8 +1,8 @@
-package Trips;
+package Trips.Utils;
 
 public class TimeUtils {
     private final int INFINITY = Integer.MAX_VALUE; // Define INFINITY as a constant
-    protected int timeToSeconds(String timeStr) {
+    public int timeToSeconds(String timeStr) {
         if (timeStr == null || timeStr.isEmpty()) {
             return INFINITY;
         }
@@ -18,7 +18,7 @@ public class TimeUtils {
         }
     }
 
-    protected String formatTime(int totalSeconds) {
+    public String formatTime(int totalSeconds) {
          if (totalSeconds == INFINITY) return "INFINITY";
          int hours = totalSeconds / 3600;
          int minutes = (totalSeconds % 3600) / 60;

@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.Map;
 
+import Trips.Utils.TimeUtils;
+
 public class DisplayPath extends BaseStructuresForRaptor {
     private Connection connection;
     TimeUtils timeUtils = new TimeUtils();
