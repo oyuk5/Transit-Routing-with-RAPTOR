@@ -67,8 +67,8 @@ public class MapWindow
 
         mediator.setMapViewer(mapViewer);
 
-        //TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:Viltiles.zip!");
-        TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
+        TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:vilnius128.zip!");
+        //TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
 
         DefaultTileFactory osmFactory = new DefaultTileFactory(osmInfo);
         mapViewer.setTileFactory(osmFactory);
@@ -77,8 +77,8 @@ public class MapWindow
         MouseInputListener mia = new PanMouseInputListenerWithLimits(mapViewer, minPoint, maxPoint);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
-        //mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 9));
-        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithLimits(mapViewer, 3, 8, minPoint, maxPoint));
+        //mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 8));
+        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithLimits(mapViewer, 3, 7, minPoint, maxPoint));
 
         ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
         mapViewer.addMouseListener(cma);

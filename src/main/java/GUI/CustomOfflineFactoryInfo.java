@@ -8,7 +8,7 @@ public class CustomOfflineFactoryInfo extends TileFactoryInfo {
 
 
     public CustomOfflineFactoryInfo(String name, String filename) {
-        super(name, 3, 9, 19, 256, true, true, filename,"x", "y", "z");
+        super(name, 3, 8, 19, 128, true, true, filename,"x", "y", "z");
     }
 
     public String getTileUrl(int x, int y, int zoom)
