@@ -49,12 +49,13 @@ public class MapWindow
 
     private MediatorGUI mediator = new MediatorGUI();
 
-    
-    private GeoPosition minPoint = new GeoPosition(54.57716, 25.04569); // Minimum point
-    private GeoPosition maxPoint = new GeoPosition(54.82865, 25.5165); // Maximum point
+    //54.57716, 25.04569
+    //54.82865, 25.5165
+    private GeoPosition minPoint = new GeoPosition(54.57216, 25.04069); // Minimum point
+    private GeoPosition maxPoint = new GeoPosition(54.83365, 25.5215); // Maximum point
 
     private GeoPosition startPosition = new GeoPosition(54.702905, 25.281095); // Vilnius
-    private int startZoom = 9; // Initial zoom level
+    private int startZoom = 7; // Initial zoom level
 
     public void initGUI(){
         // Setup JXMapViewer
@@ -66,14 +67,18 @@ public class MapWindow
 
         mediator.setMapViewer(mapViewer);
 
-        TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:Viltiles.zip!");
+        //TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:Viltiles.zip!");
+        TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
+
         DefaultTileFactory osmFactory = new DefaultTileFactory(osmInfo);
         mapViewer.setTileFactory(osmFactory);
-        // Add interactions
-        MouseInputListener mia = new PanMouseInputListener(mapViewer);
+        
+        //MouseInputListener mia = new PanMouseInputListener(mapViewer);
+        MouseInputListener mia = new PanMouseInputListenerWithLimits(mapViewer, minPoint, maxPoint);
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
-        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 9));
+        //mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 9));
+        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithLimits(mapViewer, 3, 8, minPoint, maxPoint));
 
         ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
         mapViewer.addMouseListener(cma);
@@ -82,7 +87,7 @@ public class MapWindow
 
         JPanel controlPanel = new ControlPanel(mediator);
         
-        setBounds(mediator);
+        //setBounds(mediator);
         
 
         // Display the viewer in a JFrame
@@ -94,7 +99,7 @@ public class MapWindow
         frame.setMinimumSize(frame.getSize());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
-
+        /* 
         HashSet<GeoPosition> geoPositions = new HashSet<>();
         geoPositions.add(minPoint);
         geoPositions.add(maxPoint);
@@ -103,6 +108,11 @@ public class MapWindow
         
         startZoom = mapViewer.getZoom();
         startPosition = mapViewer.getCenterPosition();
+        */
+        mapViewer.setZoom(startZoom);
+        mapViewer.setAddressLocation(startPosition);
+
+
         drawWaypoints(mediator);
     }
 
