@@ -1,4 +1,4 @@
-package Trips;
+package Trips.Utils;
 
 abstract class DistanceCalculator {
     final double EARTH_RADIUS = 6378.137;

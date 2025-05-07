@@ -2,9 +2,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
@@ -23,13 +21,11 @@ public class RoutingEngine {
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
     public static void main(String[] args) throws Exception {
-        /* 
         lastFunctionToDeleteTableValues();
         ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
         FindTrips findTrips = new FindTrips();
         findTrips.example();
-        */
-        new RoutingEngine().run();
+        //new RoutingEngine().run();
     }
 
     public void run() throws IOException {

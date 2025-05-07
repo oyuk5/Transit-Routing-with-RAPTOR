@@ -1,4 +1,4 @@
-package Trips;
+package Trips.Utils;
 
 abstract class Walk {
     final double AVG_WALKING_SPEED = 4.827 / 3.6;

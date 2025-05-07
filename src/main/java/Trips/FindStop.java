@@ -12,17 +12,6 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 public class FindStop {
-
-    public static void main(String[] args) {
-        FindStop findStop = new FindStop();
-        try {
-            ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
-            findStop.CalculateWalkToStop(54.75848, 25.27229, 1000);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     private DBManager dbManager = new DBManager();
 
 
@@ -36,7 +25,6 @@ public class FindStop {
         }
 
         String sql = """
-
                 SELECT *,
        (6371000 * 2 *\s
         ASIN(SQRT(
