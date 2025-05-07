@@ -1,5 +1,7 @@
 package Trips;
 
+import Trips.Utils.TimeUtils;
+
 class JourneySegment {
     TimeUtils timeUtils = new TimeUtils();
     String previousStopId;

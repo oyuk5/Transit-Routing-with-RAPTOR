@@ -16,8 +16,11 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
@@ -26,6 +29,14 @@ import javax.swing.JPanel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.MouseInputListener;
 import javax.swing.text.JTextComponent;
+
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
+import org.jxmapviewer.viewer.DefaultWaypoint;
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
+import org.jxmapviewer.viewer.WaypointPainter;
 
 import models.Stop;
 
@@ -127,6 +138,34 @@ public class StopsActionPanel extends ActionPanel {
     @Override
     public void clearComponents() {
         
+    }
+
+    private void drawWaypoints(MediatorGUI mediator){
+        JXMapViewer mapViewer = mediator.getMapViewer();
+        List<Stop> allStops = null;
+        try {
+            allStops = mediator.getDatabase().getStops();
+        } catch (SQLException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        List<GeoPosition> geoPositionsList = new ArrayList<>();
+        for (Stop stop : allStops) {
+            geoPositionsList.add(new GeoPosition(stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude()));
+        }
+        Set<Waypoint> waypoints = new HashSet<Waypoint>();
+        for (GeoPosition geoPosition : geoPositionsList) {
+            waypoints.add(new DefaultWaypoint(geoPosition));
+        }
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
+        waypointPainter.setWaypoints(waypoints);
+
+        // Create a compound painter that uses both the route-painter and the waypoint-painter
+        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
+        painters.add(waypointPainter);
+
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<JXMapViewer>(painters);
+        mapViewer.setOverlayPainter(painter);
     }
 
 }

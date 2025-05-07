@@ -35,8 +35,7 @@ public class DatabaseAdapterGUI {
             throw new RuntimeException("Connection is null");
         }
         String sqlRequest = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
-        // TODO: Replace with actual database logic
-        // For now, returning a hardcoded list of stops for demonstration purposes
+        
 
         PreparedStatement stmt = conn.prepareStatement(sqlRequest);
         ResultSet rs = stmt.executeQuery();
@@ -51,7 +50,6 @@ public class DatabaseAdapterGUI {
             Coordinates coordinates = new Coordinates(stopLat, stopLon);
             Stop stop = new Stop(stopId, stopName, coordinates);
             stopList.add(stop);
-            // Add the stop to a list or process it as needed
         }
         stmt.close();
         rs.close();

@@ -1,5 +1,7 @@
 package models;
 
+import java.util.HashMap;
+
 public class Coordinates {
     double latitude;
     double longitude;
@@ -22,5 +24,12 @@ public class Coordinates {
 
     public String toString() {
         return "Coordinates{latitude='" + latitude + "' longitude=" + longitude + "}";
+    }
+
+    public HashMap<String, Double> toJSON() {
+        HashMap<String, Double> coordinates = new HashMap<>();
+        coordinates.put("lat", latitude);
+        coordinates.put("lon", longitude);
+        return coordinates;
     }
 }
