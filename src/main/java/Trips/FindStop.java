@@ -1,7 +1,10 @@
 package Trips;
 
 import DB.DBManager;
-import DB.ZipToDatabase;
+import Trips.Utils.DistanceCalculator;
+import Trips.Utils.MetersCalculator;
+import Trips.Utils.Walk;
+import Trips.Utils.WalkingMeters;
 import models.Coordinates;
 import models.Stop;
 
@@ -15,7 +18,7 @@ public class FindStop {
     private DBManager dbManager = new DBManager();
 
 
-    public ArrayList<Stop> CalculateWalkToStop(double lat, double lon, double radiusMeters) throws Exception {
+    public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) throws Exception {
         ArrayList<Stop> stops = new ArrayList<>();
         Connection conn;
         try {
@@ -71,5 +74,14 @@ ORDER BY distance ASC;
         }
 
         return stops;
+    }
+
+    public double CalculateWalkToStop(Stop stop, double lat, double lon) {
+        Coordinates stopCoordinates = stop.getCoordinates();
+        DistanceCalculator distanceCalculator = new MetersCalculator(lat, lon, stopCoordinates.getLatitude(), stopCoordinates.getLongitude());
+        double distance = distanceCalculator.getDistance();
+        Walk walk = new WalkingMeters(distance);
+        double time = walk.getTime();
+        return time;
     }
 }

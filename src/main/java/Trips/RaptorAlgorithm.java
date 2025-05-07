@@ -1,20 +1,14 @@
 package Trips;
 
 import java.sql.Connection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
+import java.util.*;
 
 import Trips.Utils.TimeUtils;
 import Trips.models.StopTime;
 import Trips.models.Transfer; 
 import Trips.models.TransitData;
 import Trips.models.Trip;
+import models.Stop;
 
 public class RaptorAlgorithm extends BaseStructuresForRaptor {
 
@@ -31,11 +25,13 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         this.displayPath = new DisplayPath(connection);
     }
 
-    public void run(String originStopId, String destinationStopId, String departureTimeStr)  {
+    public void run(ArrayList<Stop> originStopId, String destinationStopId, ArrayList<String> departureTimeStr)  {
         BaseStructuresForRaptor.clearData();
 
-        
-            int departureTimeSeconds = timeUtils.timeToSeconds(departureTimeStr);
+        ArrayList<Integer> departureTimeSeconds = new ArrayList<>();
+        for(String departureTime : departureTimeStr) {
+            departureTimeSeconds.add(timeUtils.timeToSeconds(departureTime));
+        }
             System.out.println("Starting RAPTOR search from " + originStopId + " to " + destinationStopId + " at "
                     + departureTimeStr);
 
@@ -96,10 +92,10 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
 
             // Results Processing
             System.out.println("\n--- Search Complete ---");
-            displayPath.printPath(destinationStopId, MAX_ROUNDS, originStopId);
+            //displayPath.printPath(destinationStopId, MAX_ROUNDS, originStopId);
     }
 
-    private void initialize(String originStopId, int departureTimeSeconds) throws IllegalArgumentException {
+    private void initialize(ArrayList<Stop> originStop, ArrayList<Integer> departureTimeSeconds) throws IllegalArgumentException {
         System.out.println("Initializing data structures...");
         Map<String, Integer> initialTimes = new HashMap<>();
         boolean originFound = false;
@@ -107,30 +103,27 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         // Pre-populate all stops with INFINITY time
         for (String stopId : transitData.allStopIds) {
             initialTimes.put(stopId, INFINITY);
-            if(stopId.equals(originStopId)) {
-                originFound = true;
-            }
         }
 
         System.out.println("Initialized " + initialTimes.size() + " stops with INFINITY arrival time.");
 
-        if (!originFound) {
-            throw new IllegalArgumentException("Origin Stop ID '" + originStopId + "' not found in the 'stops' table.");
-        }
-
         // Set origin stop time and predecessor
-        initialTimes.put(originStopId, departureTimeSeconds);
-        earliestArrivalTimes.put(0, initialTimes);
+        for(int i = 0; i < departureTimeSeconds.size(); i++) {
+            String originStopId = originStop.get(i).getStopId() + "";
+            initialTimes.put(originStop.get(i).getStopId() + "", departureTimeSeconds.get(i));
+            earliestArrivalTimes.put(0, initialTimes);
 
-        Map<String, JourneySegment> initialPredecessors = new HashMap<>();
-        initialPredecessors.put(originStopId, new JourneySegment(null, null, false, departureTimeSeconds));
-        predecessors.put(0, initialPredecessors);
 
-        // Mark the origin stop for round 0
-        Set<String> initialMarkedStops = new HashSet<>();
-        initialMarkedStops.add(originStopId);
-        markedStops.put(0, initialMarkedStops);
-        System.out.println("Initialization complete. Origin marked.");
+            Map<String, JourneySegment> initialPredecessors = new HashMap<>();
+            initialPredecessors.put(originStopId, new JourneySegment(null, null, false, departureTimeSeconds.get(i)));
+            predecessors.put(0, initialPredecessors);
+
+            // Mark the origin stop for round 0
+            Set<String> initialMarkedStops = new HashSet<>();
+            initialMarkedStops.add(originStopId);
+            markedStops.put(0, initialMarkedStops);
+            System.out.println("Initialization complete. Origin marked.");
+        }
     }
 
     private void processRoute(int k, String routeId, Set<String> markedStopsOnRoute) {

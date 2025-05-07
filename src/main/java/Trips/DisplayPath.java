@@ -132,7 +132,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
                 currentStopId = previousStopId; // Move to the previous stop for the next iteration
             }
         }
-
+        String finalTime = "";
         // Print the path
         System.out.println("\n--- Optimal Path ---");
         if (path.isEmpty() && finalRound >= 0) { // Check if path is empty but destination was reachable
@@ -142,7 +142,6 @@ public class DisplayPath extends BaseStructuresForRaptor {
         } else if (path.isEmpty()) {
             System.out.println("(No path found or destination unreachable)");
         } else {
-            String lastStopId = null;
             for (JourneySegment seg : path) {
                 String stopContext = "Unknown";
                 if (!path.getLast().equals(seg)) {
@@ -159,6 +158,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
             }
         }
         System.out.println("--------------------");
+
     }
 
     private int getTransferTime(String fromStopId, String toStopId) {
