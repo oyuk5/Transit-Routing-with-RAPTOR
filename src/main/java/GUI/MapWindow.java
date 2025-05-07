@@ -62,6 +62,9 @@ public class MapWindow
         mediator.setDatabase(databaseAdapter);
 
         mediator.setMapViewer(mapViewer);
+        waypointPainter = new WaypointPainter<>();
+        waypointPainter.setWaypoints(waypoints);
+        mapViewer.setOverlayPainter(waypointPainter);
 
         TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:vilnius128.zip!");
         //TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
