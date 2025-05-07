@@ -124,9 +124,10 @@ public class GTFSDatabaseCreator extends SQL {
     private void createteGTFSTransfersTable(Connection conn) throws Exception {
         String createTransfersTable = """
             CREATE TABLE IF NOT EXISTS transfers (
-                from_stop_id TEXT NOT NULL,
-                to_stop_id TEXT NOT NULL,
-                min_transfer_time INTEGER
+                stop_id_start NOT NULL,
+                stop_id_end TEXT NOT NULL,
+                transfer_time DOUBLE,
+                FOREIGN KEY (stop_id_start) REFERENCES stops(stop_id)
             );
         """;
         executeSQL(conn, createTransfersTable);

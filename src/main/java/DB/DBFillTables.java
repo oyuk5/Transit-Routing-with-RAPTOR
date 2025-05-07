@@ -16,7 +16,7 @@ public class DBFillTables {
 
         try {
             TransferPopulator fillTransfersTable = new TransferPopulator();
-            fillTransfersTable.populateTransfersTable(conn, 1.4);
+            fillTransfersTable.populateTransfersTable(conn);
             String headerLine = br.readLine();
 
             String[] csvHeadersArray = headerLine.split(",");

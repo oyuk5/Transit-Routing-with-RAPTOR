@@ -221,7 +221,7 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         Queue<String> stopsToCheck = new LinkedList<>(initialTransferCandidates);
         Set<String> processedInThisTransferPhase = new HashSet<>(initialTransferCandidates);
 
-        String sql = "SELECT to_stop_id, min_transfer_time FROM transfers WHERE from_stop_id = ?";
+        String sql = "SELECT stop_id_end, transfer_time FROM transfers WHERE stop_id_start = ?";
 
         try (PreparedStatement pstmt = this.connection.prepareStatement(sql)) {
             while (!stopsToCheck.isEmpty()) {
@@ -237,8 +237,8 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
                 pstmt.setString(1, fromStopId);
                 try (ResultSet rs = pstmt.executeQuery()) {
                     while (rs.next()) {
-                        String toStopId = rs.getString("to_stop_id");
-                        int transferTime = rs.getInt("min_transfer_time"); // Assuming seconds
+                        String toStopId = rs.getString("stop_id_end");
+                        int transferTime = rs.getInt("transfer_time"); // Assuming seconds
 
                         int arrivalAtToStopViaTransfer = arrivalAtFromStop + transferTime;
                         

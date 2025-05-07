@@ -163,7 +163,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
         if (fromStopId.equals(toStopId)) {
             return 0;
         }
-        String sql = "SELECT min_transfer_time FROM transfers WHERE from_stop_id = ? AND to_stop_id = ?";
+        String sql = "SELECT transfer_time FROM transfers WHERE stop_id_start = ? AND stop_id_end = ?";
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setString(1, fromStopId);
             pstmt.setString(2, toStopId);
