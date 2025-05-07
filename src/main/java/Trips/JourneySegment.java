@@ -2,67 +2,50 @@ package Trips;
 
 import Trips.Utils.TimeUtils;
 
-class JourneySegment {
-    TimeUtils timeUtils = new TimeUtils();
-    String previousStopId;
-    String tripId;
-    boolean isTransfer;
-    int arrivalTime;
-    int boardingTimeAtPreviousStop;
+public class JourneySegment {
+    public final String previousStopId;
+    public final String arrivalStopIdCurrentSegment;
+    public final String tripId;
+    public final boolean isTransfer;
+    public final int arrivalTime;
+    public final int timeAtPrevStopBeforeAction;
 
-    JourneySegment(String previousStopId, String tripId, boolean isTransfer, int arrivalTime,
-            int boardingTimeAtPreviousStop) {
+    // origin stop
+    public JourneySegment(String originStopId, int departureTime) {
+        this.previousStopId = null;
+        this.arrivalStopIdCurrentSegment = originStopId;
+        this.tripId = null;
+        this.isTransfer = false;
+        this.arrivalTime = departureTime;
+        this.timeAtPrevStopBeforeAction = departureTime;
+    }
+
+    // for other stops
+    public JourneySegment(String previousStopId, String arrivalStopIdCurrentSegment, String tripId, boolean isTransfer,
+            int arrivalTime, int timeAtPrevStopBeforeAction) {
         this.previousStopId = previousStopId;
+        this.arrivalStopIdCurrentSegment = arrivalStopIdCurrentSegment;
         this.tripId = tripId;
         this.isTransfer = isTransfer;
         this.arrivalTime = arrivalTime;
-        this.boardingTimeAtPreviousStop = boardingTimeAtPreviousStop;
+        this.timeAtPrevStopBeforeAction = timeAtPrevStopBeforeAction;
     }
 
-    JourneySegment(String previousStopId, String tripId, boolean isTransfer, int arrivalTime) {
-        this(previousStopId, tripId, isTransfer, arrivalTime, -1);
-    }
-
+    // display path
     @Override
     public String toString() {
-        if (isTransfer) {
-            return String.format("Walk from stop %s, arriving at %s at %s",
-                    previousStopId, 
-                                    
-                    "current_stop", 
-                    timeUtils.formatTime(arrivalTime));
-        } else if (tripId != null) {
-            return String.format("Take trip %s from stop %s (boarded after arriving at %s), arriving at %s at %s",
-                    tripId,
-                    previousStopId,
-                    timeUtils.formatTime(boardingTimeAtPreviousStop), 
-                    "current_stop", 
-                    timeUtils.formatTime(arrivalTime));
+        TimeUtils timeUtils = new TimeUtils();
+        if (previousStopId == null) {
+            return "Start journey at stop [" + arrivalStopIdCurrentSegment + "] at "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction);
+        } else if (isTransfer) {
+            return "Walk from stop [" + previousStopId + "] (depart after "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at stop ["
+                    + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
+        } else {
+            return "Trip " + tripId + ": board at [" + previousStopId + "] (after "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at ["
+                    + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
         }
-        return String.format("Start at origin %s at %s",
-                "origin_stop", 
-                timeUtils.formatTime(arrivalTime));
-
-    }
-
-    // Helper method to create a more informative toString when printing the path
-    public String toStringWithPathContext(String currentStopId) {
-        if (isTransfer) {
-            return String.format("Walk from stop [%s] -> arrive at stop [%s] at %s",
-                    previousStopId,
-                    currentStopId,
-                    timeUtils.formatTime(arrivalTime));
-        } else if (tripId != null) {
-            return String.format("Trip %s: board at [%s] (after %s) -> arrive at [%s] at %s",
-                    tripId,
-                    previousStopId,
-                    timeUtils.formatTime(boardingTimeAtPreviousStop),
-                    currentStopId,
-                    timeUtils.formatTime(arrivalTime));
-        } 
-            return String.format("Start at origin [%s] at %s",
-                    currentStopId,
-                    timeUtils.formatTime(arrivalTime));
-
     }
 }

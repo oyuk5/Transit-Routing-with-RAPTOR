@@ -2,6 +2,7 @@ package Trips;
 
 import java.sql.Connection;
 import java.util.ArrayList;
+
 import DB.DBManager;
 import Trips.Utils.TimeUtils;
 import models.Stop;
@@ -37,6 +38,6 @@ public class FindTrips{
         }
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);
-        raptor.run(stops, destinationStopId, departureTimes);
+        raptor.run(originStopId, destinationStopId, departureTimeByWalk);
     }
 }

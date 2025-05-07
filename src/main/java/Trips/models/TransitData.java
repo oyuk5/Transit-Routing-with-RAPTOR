@@ -16,25 +16,29 @@ import Trips.Utils.TimeUtils;
 
 public class TransitData {
     public Map<String, Set<String>> routesServingStops;
-    public Map<String, Set<Transfer>> stopsReacheableWithTransfers;
     public Set<String> allStopIds;
     public Map<String, Trip> tripsMapById;
     public Map<String, List<Trip>> routeToTripsMap;
+    public Map<String, Set<Transfer>> footpathGraph;
     private TimeUtils timeUtils = new TimeUtils();
     private Connection conn;
+    private FootpathTransfersGenerator footpathTransfersGenerator;
 
     public TransitData(Connection conn) {
         this.conn = conn;
         this.routesServingStops = new HashMap<>();
-        this.stopsReacheableWithTransfers = new HashMap<>();
         this.allStopIds = new HashSet<>();
         this.tripsMapById = new HashMap<>();
         this.routeToTripsMap = new HashMap<>();
+        this.footpathTransfersGenerator = new FootpathTransfersGenerator();
 
-        loadAllStopIds();
+        List<StopData> stopsData = loadStopsData();
+        for (StopData stop : stopsData) {
+            allStopIds.add(stop.id());
+        }
         System.out.println("All stop IDs loaded: " + allStopIds.size() + " stops found.");
         loadRoutesServingStops();
-        loadStopsReacheableWithTransfers();
+        footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(stopsData);
 
         Map<String, List<StopTime>> stopTimesByTripIdMap = loadStopTimesGroupedByTrip();
         Map<String, String> tripIdToRouteIdMap = loadTripToRouteMapping();
@@ -42,15 +46,22 @@ public class TransitData {
 
     }
 
-    private void loadAllStopIds() {
-        String sql = "SELECT stop_id FROM stops";
-        try (var stmt = conn.createStatement(); var rs = stmt.executeQuery(sql)) {
+    private List<StopData> loadStopsData() {
+        List<StopData> stops = new ArrayList<>();
+        String sql = "SELECT stop_id, stop_lat, stop_lon FROM stops";
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                allStopIds.add(rs.getString("stop_id"));
+                stops.add(new StopData(
+                    rs.getString("stop_id"),
+                    rs.getDouble("stop_lat"),
+                    rs.getDouble("stop_lon")
+                ));
             }
-        } catch (Exception e) {
-            System.err.println("Error fetching all stop IDs: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println(e.getMessage());
         }
+        return stops;
     }
 
     private void loadRoutesServingStops() {
@@ -64,21 +75,6 @@ public class TransitData {
             }
         } catch (Exception e) {
             System.err.println("Error fetching routes serving stops: " + e.getMessage());
-        }
-    }
-
-    private void loadStopsReacheableWithTransfers() {
-        String sql = "SELECT from_stop_id, to_stop_id, min_transfer_time FROM transfers";
-        try (var stmt = conn.createStatement(); var rs = stmt.executeQuery(sql)) {
-            while (rs.next()) {
-                String fromStopId = rs.getString("from_stop_id");
-                String toStopId = rs.getString("to_stop_id");
-                int transferTime = rs.getInt("min_transfer_time");
-                stopsReacheableWithTransfers.computeIfAbsent(fromStopId, k -> new HashSet<>())
-                        .add(new Transfer(toStopId, transferTime));
-            }
-        } catch (Exception e) {
-            System.err.println("Error fetching stops reachable with transfers: " + e.getMessage());
         }
     }
 
@@ -118,8 +114,6 @@ public class TransitData {
         }
         return tripRouteMap;
     }
-    Map<String, Trip> tripsById;
-    Map<String, List<Trip>> routeToTrips;
 
     private void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
             Map<String, String> tripIdToRouteIdMap) {

@@ -92,11 +92,6 @@ public class GTFSDatabaseCreator extends SQL {
                 trip_id TEXT PRIMARY KEY,
                 route_id TEXT NOT NULL,
                 service_id TEXT NOT NULL,
-                trip_headsign TEXT,
-                trip_short_name TEXT,
-                direction_id INTEGER,
-                block_id TEXT,
-                shape_id TEXT,
                 FOREIGN KEY (route_id) REFERENCES routes(route_id)
             );
         """;

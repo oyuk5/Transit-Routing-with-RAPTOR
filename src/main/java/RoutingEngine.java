@@ -6,13 +6,17 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
-import com.leastfixedpoint.json.JSONSyntaxError; // Replace 'your.package.name' with the actual package name of ZipToDatabase
-import com.leastfixedpoint.json.JSONWriter; // Replace 'your.package.name' with the actual package name of FindTrips
+import com.leastfixedpoint.json.JSONSyntaxError;
+import com.leastfixedpoint.json.JSONWriter; 
 
 import DB.DBManager;
 import DB.ZipToDatabase;
 import Trips.FindTrips;
-import models.*; 
+import models.Coordinates; 
+import models.RouteInfo;
+import models.RouteResult;
+import models.RouteStepRide;
+import models.RouteStepWalk;
 
 public class RoutingEngine {
     private JSONReader requestReader =
@@ -21,7 +25,7 @@ public class RoutingEngine {
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
     public static void main(String[] args) throws Exception {
-        lastFunctionToDeleteTableValues();
+        //lastFunctionToDeleteTableValues();
         ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
         FindTrips findTrips = new FindTrips();
         findTrips.example();

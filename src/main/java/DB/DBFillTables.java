@@ -24,19 +24,16 @@ public class DBFillTables {
             for (String header : csvHeadersArray) {
                 csvHeaders.add(cleanColumnName(header));
             }
-            csvHeaders.set(0, csvHeaders.get(0).substring(1));
+            System.out.println("CSV Headers: " + csvHeaders);
 
             ArrayList<String> columnsInTable = dbInfo.getTableColumns(conn, tableName);
-
-            // Find the corresponding columns in the table
             ArrayList<Integer> columnMapping = createColumnMapping(csvHeaders, columnsInTable);
+
 
             if (columnMapping.isEmpty()) {
                 System.out.println("No corresponding columns found for table " + tableName);
                 return;
             }
-
-            // Off auto-commit for batch processing
             conn.setAutoCommit(false);
 
             pstmt = prepareStatement(conn, tableName, columnMapping, columnsInTable);
@@ -50,13 +47,13 @@ public class DBFillTables {
                     continue;
                 }
                 // Break the line into values and prepare for insertion
-                String[] values = line.split(",", -1);
+                String[] values = CSVParser.splitLine(line);
+                //System.out.println(Arrays.toString(values));
                 setStatementParameters(pstmt, values, columnMapping);
 
                 pstmt.addBatch();
                 rowCount++;
 
-                // Execute batch if the batch size is reached
                 if (rowCount >= batchSize) {
                     pstmt.executeBatch();
                     conn.commit();
@@ -71,7 +68,6 @@ public class DBFillTables {
             System.err.println("Error occured while filling table" + tableName);
             e.printStackTrace();
 
-            // Rollback in case of error
             try {
                 if (conn != null) {
                     conn.rollback();
@@ -80,7 +76,6 @@ public class DBFillTables {
                 System.err.println("Error in transaction rollback " + rollbackEx.getMessage());
             }
         } finally {
-            // Closing PreparedStatement
             try {
                 pstmt.close();
             } catch (Exception ex) {
@@ -92,6 +87,9 @@ public class DBFillTables {
     private String cleanColumnName(String input) {
         if (input == null) {
             return "";
+        }
+        if (input.startsWith("\uFEFF")) {
+            input = input.substring(1); 
         }
         return input
                 .replace("?", "")

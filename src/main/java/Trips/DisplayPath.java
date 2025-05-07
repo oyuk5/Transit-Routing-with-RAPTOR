@@ -1,183 +1,116 @@
-package Trips;
+package Trips; 
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.Collections;
 import java.util.LinkedList;
 import java.util.Map;
 
 import Trips.Utils.TimeUtils;
 
 public class DisplayPath extends BaseStructuresForRaptor {
-    private Connection connection;
-    TimeUtils timeUtils = new TimeUtils();
+    private TimeUtils timeUtils = new TimeUtils();
 
-    public DisplayPath(Connection connection) {
-        this.connection = connection;
-    }
-
-    protected void printPath(String destinationStopId, int finalRound, String originStopId) {
-        // Find the earliest round the destination was reached with the final time
+    public void printPath(String destinationStopId, int maxRoundsUsedByAlgorithm, String originStopId) {
         int finalArrivalTime = INFINITY;
-        int actualFinalRound = -1;
+        int roundWithFinalArrivalTime = -1;
 
-        for (int r = 0; r <= finalRound; r++) {
-            int timeAtDestInRoundR = earliestArrivalTimes.getOrDefault(r, Collections.emptyMap())
-                    .getOrDefault(destinationStopId, INFINITY);
-            if (timeAtDestInRoundR != INFINITY) {
-                if (finalArrivalTime == INFINITY || timeAtDestInRoundR < finalArrivalTime) {
-                    finalArrivalTime = timeAtDestInRoundR;
-                    actualFinalRound = r;
-                }
+        if (earliestArrivalTimes.isEmpty()) {
+            // calculateTimeFromCoordinatesToCoordinates
+            return;
+        }
+
+        // find the earliest arrival time at the destination stop across all rounds
+        for (int r = 0; r <= maxRoundsUsedByAlgorithm; r++) {
+            Map<String, Integer> timesInRound = earliestArrivalTimes.get(r);
+            if (timesInRound == null) {
+                continue;
             }
+            int timeAtDest = timesInRound.getOrDefault(destinationStopId, INFINITY);
+            if (timeAtDest < finalArrivalTime) {
+                finalArrivalTime = timeAtDest;
+                roundWithFinalArrivalTime = r;
+            }
+
         }
 
-        if (finalArrivalTime == INFINITY) {
-            System.out.println("Destination " + destinationStopId + " is unreachable from " + originStopId);
-        } else {
-            System.out.println("\nEarliest arrival time at " + destinationStopId + ": "
-                    + timeUtils.formatTime(finalArrivalTime) + " (found in round " + actualFinalRound + ")");
-            printAllStats(destinationStopId, actualFinalRound, originStopId);
-        }
-    }
-
-    private void printAllStats(String destinationStopId, int finalRound, String originStopId) {
-        LinkedList<JourneySegment> path = new LinkedList<>();
-        String currentStopId = destinationStopId;
-        int currentRound = finalRound; // Start from the round where the optimal time was first achieved
-
-        System.out.println("Reconstructing path (max " + currentRound + " legs including potential initial wait)...");
-
-        while (currentStopId != null && currentRound >= 0) {
-            Map<String, JourneySegment> roundPredecessors = predecessors.get(currentRound);
-
-            if (roundPredecessors == null || !roundPredecessors.containsKey(currentStopId)) {
-                if (currentRound > 0) {
-                    int timeThisRound = earliestArrivalTimes.getOrDefault(currentRound, Collections.emptyMap())
-                            .getOrDefault(currentStopId, INFINITY);
-                    int timePrevRound = earliestArrivalTimes.getOrDefault(currentRound - 1, Collections.emptyMap())
-                            .getOrDefault(currentStopId, INFINITY);
-
-                    if (timeThisRound != INFINITY && timeThisRound == timePrevRound) {
-                        currentRound--;
-                        continue;
-                    } else {
-                        System.err.println("Reconstruction error: No predecessor found for stop " + currentStopId
-                                + " in round " + currentRound + " and time didn't match previous round.");
-                        currentStopId = null;
-                        break;
-                    }
-                } else if (currentRound == 0 && predecessors.get(0) != null
-                        && predecessors.get(0).containsKey(currentStopId)) {
-                    // Special case: We might be looking for the origin segment in round 0
-                    JourneySegment segment = predecessors.get(0).get(currentStopId);
-                    if (segment != null && segment.previousStopId == null) {
-                        path.addFirst(segment);
-                        currentStopId = null;
-                        break;
-                    } else {
-                        System.err.println("Reconstruction error: Issue with origin segment for " + currentStopId
-                                + " in round 0.");
-                        currentStopId = null;
-                        break;
-                    }
-                } else {
-                    System.err.println("Reconstruction error: No predecessor data found for stop " + currentStopId
-                            + " in round " + currentRound);
-                    currentStopId = null;
+        // find the earliest round with the final arrival time
+        if (finalArrivalTime != INFINITY) {
+            for (int r = 0; r <= roundWithFinalArrivalTime; r++) {
+                Map<String, Integer> timesInRound = earliestArrivalTimes.get(r);
+                if (timesInRound != null
+                        && timesInRound.getOrDefault(destinationStopId, INFINITY) == finalArrivalTime) {
+                    roundWithFinalArrivalTime = r;
                     break;
                 }
             }
-
-            JourneySegment segment = roundPredecessors.get(currentStopId);
-            path.addFirst(segment); // Add the segment that led TO currentStopId
-            String previousStopId = segment.previousStopId;
-
-            if (previousStopId == null) {
-                currentStopId = null;
-            } else {
-                // Determine the round to continue searching from for the previousStopId
-                if (segment.isTransfer) {
-                    int transferDuration = getTransferTime(previousStopId, currentStopId);
-                    if (transferDuration == INFINITY) {
-                        System.err.println("Reconstruction error: Could not find transfer time from " + previousStopId
-                                + " to " + currentStopId);
-                        currentStopId = null;
-                        break;
-                    }
-                    int requiredArrivalTimeAtPrev = segment.arrivalTime - transferDuration;
-                    int foundRound = -1;
-                    for (int r = currentRound; r >= 0; r--) {
-                        int timeAtPrevInR = earliestArrivalTimes.getOrDefault(r, Collections.emptyMap())
-                                .getOrDefault(previousStopId, INFINITY);
-                        if (timeAtPrevInR <= requiredArrivalTimeAtPrev) {
-                            foundRound = r;
-                            break;
-                        }
-                    }
-                    if (foundRound == -1) {
-                        System.err.println("Reconstruction error: Could not find valid previous state for transfer to "
-                                + currentStopId + " from " + previousStopId + "(req time <="
-                                + timeUtils.formatTime(requiredArrivalTimeAtPrev) + ")");
-                        currentStopId = null;
-                        break;
-                    }
-                    currentRound = foundRound; // Continue searching from this round
-
-                } else {
-                    currentRound--; // Directly go to the previous round
-                }
-                currentStopId = previousStopId; // Move to the previous stop for the next iteration
-            }
         }
-        String finalTime = "";
-        // Print the path
-        System.out.println("\n--- Optimal Path ---");
-        if (path.isEmpty() && finalRound >= 0) { // Check if path is empty but destination was reachable
-            int finalTimeCheck = earliestArrivalTimes.getOrDefault(finalRound, Collections.emptyMap())
-                    .getOrDefault(destinationStopId, INFINITY);
-            System.out.println("(Error during path reconstruction, could not retrieve path details)");
-        } else if (path.isEmpty()) {
-            System.out.println("(No path found or destination unreachable)");
+
+        if (roundWithFinalArrivalTime == -1) {
+            System.out.println("Destination " + destinationStopId + " is unreachable from " + originStopId);
         } else {
-            for (JourneySegment seg : path) {
-                String stopContext = "Unknown";
-                if (!path.getLast().equals(seg)) {
-                    int nextIndex = path.indexOf(seg) + 1;
-                    if (nextIndex < path.size()) {
-                        stopContext = path.get(nextIndex).previousStopId; // The next segment starts where this one
-                                                                          // ended
-                    }
-                } else {
-                    stopContext = destinationStopId; // The last segment arrives at the destination
-                }
-                System.out
-                        .println(seg.toStringWithPathContext(seg.previousStopId == null ? originStopId : stopContext));
-            }
+            System.out.println("\nEarliest arrival time at " + destinationStopId + ": "
+                    + timeUtils.formatTime(finalArrivalTime) + " (path reconstruction from round "
+                    + roundWithFinalArrivalTime + ")");
+            reconstructAndPrintPath(destinationStopId, roundWithFinalArrivalTime, originStopId);
         }
-        System.out.println("--------------------");
-
     }
 
-    private int getTransferTime(String fromStopId, String toStopId) {
-        if (fromStopId.equals(toStopId)) {
-            return 0;
-        }
-        String sql = "SELECT transfer_time FROM transfers WHERE stop_id_start = ? AND stop_id_end = ?";
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setString(1, fromStopId);
-            pstmt.setString(2, toStopId);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    int time = rs.getInt("min_transfer_time");
-                    return time;
-                }
+    private void reconstructAndPrintPath(String destinationStopId, int roundToReconstructFrom, String originStopId) {
+        LinkedList<JourneySegment> path = new LinkedList<>();
+        String currentStopToTraceBack = destinationStopId;
+        int currentRoundForPred = roundToReconstructFrom;
+
+        // reconstruct the path backwards
+        while (currentStopToTraceBack != null) {
+            if (currentRoundForPred < 0) {
+                System.err.println("Reconstruction error: Round became negative before reaching origin for stop "
+                        + currentStopToTraceBack);
+                path.clear();
+                break;
             }
-        } catch (SQLException e) {
-            System.err.println("Error querying transfer time: " + e.getMessage());
+
+            Map<String, JourneySegment> predecessorsInRound = predecessors.get(currentRoundForPred);
+            if (predecessorsInRound == null) {
+                System.err.println("Reconstruction error: No predecessor map for round " + currentRoundForPred);
+                path.clear();
+                break;
+            }
+            JourneySegment segment = predecessorsInRound.get(currentStopToTraceBack);
+
+            if (segment == null) {
+                System.err.println("Reconstruction error: No predecessor found for stop " + currentStopToTraceBack
+                        + " in round " + currentRoundForPred + ". Path may be incomplete.");
+                path.clear();
+                break;
+            }
+            // check if the stop was reached in the previous round
+            if (earliestArrivalTimes.containsKey(currentRoundForPred) &&
+                    earliestArrivalTimes.containsKey(currentRoundForPred - 1) &&
+                    earliestArrivalTimes.get(currentRoundForPred)
+                            .get(currentStopToTraceBack) == earliestArrivalTimes.get(currentRoundForPred - 1)
+                                    .get(currentStopToTraceBack)) {
+
+                currentRoundForPred--;
+                continue;
+            }
+
+            path.addFirst(segment);
+
+            currentStopToTraceBack = segment.previousStopId;
+
+            if (currentStopToTraceBack == null) { // reached the origin stop
+                break;
+            }
+
+            // check if the segment is a transfer
+            if (!segment.isTransfer) {
+                currentRoundForPred--;
+            }
         }
-        return INFINITY; // transfer time not found
+
+        System.out.println("\n--- Optimal Path ---");
+            for (JourneySegment seg : path) {
+                System.out.println(seg.toString()); 
+            }
+        
+
     }
 }
