@@ -7,14 +7,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TransferPopulator {
+public class TransferPopulator extends SQL {
 
-    private static final int MAX_TRANSFER_TIME_SECONDS = 20 * 60; 
+    private static final int MAX_TRANSFER_TIME_SECONDS = 15 * 60; 
 
-    public void populateTransfersTable(Connection conn, double walkingSpeedMps) throws SQLException {
+    public void populateTransfersTable(Connection conn) throws SQLException {
         List<Stop> stops = loadStops(conn);
-        insertZeroCostTransfers(conn, stops);
-        insertWalkingTransfers(conn, stops, walkingSpeedMps);
+        insertWalkingTransfers(conn, stops);
     }
 
     private static class Stop {
@@ -45,45 +44,9 @@ public class TransferPopulator {
         return stops;
     }
 
-    private void insertZeroCostTransfers(Connection conn, List<Stop> stops) throws SQLException {
-        String insertZeroCost = """
-            INSERT INTO transfers (from_stop_id, to_stop_id, min_transfer_time)
-            VALUES (?, ?, 0);
-        """;
-        
-        boolean originalAutoCommit = conn.getAutoCommit();
-        conn.setAutoCommit(false);
-        
-        try (PreparedStatement ps = conn.prepareStatement(insertZeroCost)) {
-            int batchCount = 0;
-            for (Stop stop : stops) {
-                ps.setString(1, stop.id);
-                ps.setString(2, stop.id);
-                ps.addBatch();
-                
-                batchCount++;
-                if (batchCount >= 1000) {
-                    ps.executeBatch();
-                    conn.commit();
-                    batchCount = 0;
-                }
-            }
-            
-            if (batchCount > 0) {
-                ps.executeBatch();
-                conn.commit();
-            }
-        } catch (SQLException e) {
-            conn.rollback();
-            throw e;
-        } finally {
-            conn.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-    private void insertWalkingTransfers(Connection conn, List<Stop> stops, double walkingSpeedMps) throws SQLException {
+    private void insertWalkingTransfers(Connection conn, List<Stop> stops) throws SQLException {
         String insertWalking = """
-            INSERT INTO transfers (from_stop_id, to_stop_id, min_transfer_time)
+            INSERT INTO transfers (stop_id_start, stop_id_end, transfer_time)
             VALUES (?, ?, ?);
         """;
         
@@ -98,18 +61,20 @@ public class TransferPopulator {
                 Stop a = stops.get(i);
                 for (int j = i + 1; j < stops.size(); j++) {
                     Stop b = stops.get(j);
-                    double distance = haversine(a.lat, a.lon, b.lat, b.lon);
-                    int transferTime = (int) Math.round(distance / walkingSpeedMps);
+                    DistanceCalculator DC = new MetersCalculator(a.lat, a.lon, b.lat, b.lon);
+                    double distance = DC.getDistance();
+                    Walk walk = new WalkingMeters(distance);
+                    double transferTime = walk.getTime();
                     
-                    if (transferTime <= MAX_TRANSFER_TIME_SECONDS) {
+                    if (transferTime <= MAX_TRANSFER_TIME_SECONDS && transferTime > 0) {
                         ps.setString(1, a.id);
                         ps.setString(2, b.id);
-                        ps.setInt(3, transferTime);
+                        ps.setDouble(3, transferTime);
                         ps.addBatch();
                         
                         ps.setString(1, b.id);
                         ps.setString(2, a.id);
-                        ps.setInt(3, transferTime);
+                        ps.setDouble(3, transferTime);
                         ps.addBatch();
                         
                         batchCount += 2;
@@ -134,16 +99,5 @@ public class TransferPopulator {
         } finally {
             conn.setAutoCommit(originalAutoCommit);
         }
-    }
-
-    private double haversine(double lat1, double lon1, double lat2, double lon2) {
-        final int EARTH_RADIUS = 6_371_000; 
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        return EARTH_RADIUS * c;
     }
 }

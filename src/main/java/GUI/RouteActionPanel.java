@@ -11,10 +11,6 @@ import java.util.List;
 import java.io.File;
 import java.sql.SQLException;
 
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -22,8 +18,6 @@ import models.Coordinates;
 import DB.ZipToDatabase;
 
 import javax.smartcardio.Card;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 
 public class RouteActionPanel extends ActionPanel {
     private JLabel statusLabel;
@@ -83,6 +77,19 @@ public class RouteActionPanel extends ActionPanel {
         ChooseCoordinatePanel endCoordinatePanel = new ChooseCoordinatePanel(getMediator());
         routePanel.add(endCoordinatePanel);
 
+        add(Box.createVerticalStrut(10)); // spacing
+
+        
+        JLabel timeLabel = new JLabel("Departure time:");
+        timeLabel.setAlignmentX(LEFT_ALIGNMENT);
+        routePanel.add(timeLabel);
+
+        
+        JTextField timeTextField = new JTextField(15);
+        timeTextField.setMaximumSize(timeTextField.getPreferredSize());
+        timeTextField.setAlignmentX(LEFT_ALIGNMENT);
+        routePanel.add(timeTextField);
+
         routePanel.add(Box.createVerticalStrut(20));
 
         JButton planRouteButton = new JButton("Plan Route");
@@ -90,10 +97,14 @@ public class RouteActionPanel extends ActionPanel {
         planRouteButton.addActionListener(e -> {
             Coordinates startCoordinates = startCoordinatePanel.getCoordinates();
             Coordinates endCoordinates = endCoordinatePanel.getCoordinates();
+            String timeString = timeTextField.getText();
             if(startCoordinates == null || endCoordinates == null) {
                 showError("Please select valid coordinates.");
+            } if(!checkTime(timeString)){
+                showError("Time needs to be in XX:XX format");
             } else {
-                planRoute(startCoordinates, endCoordinates);
+                String modifiedTimeString = timeString + ":00";
+                planRoute(startCoordinates, endCoordinates, modifiedTimeString);
             }
         });
         routePanel.add(planRouteButton);
@@ -132,8 +143,8 @@ public class RouteActionPanel extends ActionPanel {
         }
     }
 
-    private void planRoute(Coordinates start, Coordinates end) {
-        System.out.println("Planning route from " + start + " to " + end);
+    private void planRoute(Coordinates start, Coordinates end, String departureTime) {
+        System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         // Implement route planning logic here
     }
 
@@ -143,6 +154,28 @@ public class RouteActionPanel extends ActionPanel {
             "Error",
             JOptionPane.ERROR_MESSAGE);
     }
+
+    private boolean checkTime(String time){
+        String[] splitTimes = time.split(":");
+        if (splitTimes.length!=2) {
+            return false;
+        }
+        try {
+            int hours = Integer.parseInt(splitTimes[0]);
+            int min = Integer.parseInt(splitTimes[1]);
+            if(!(hours>=0&&hours<24)){
+                return false;
+            }
+            if(!(min>=0&&min<60)){
+                return false;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return true;
+    }
+
+
 
     @Override
     public void clearComponents() {
