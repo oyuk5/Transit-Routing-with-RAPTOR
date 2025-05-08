@@ -1,15 +1,13 @@
 package GUI;
 
-import java.util.List;
-
-import DB.DBManager;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
+import DB.DBManager;
 import models.Coordinates;
 import models.Stop;
 
@@ -42,7 +40,7 @@ public class DatabaseAdapterGUI {
 
         List<Stop> stopList = new ArrayList<>();
         while(rs.next()) {
-            int stopId = rs.getInt("stop_id");
+            String stopId = rs.getString("stop_id");
             String stopName = rs.getString("stop_name");
             stopName = stopName.substring(1, stopName.length() - 1); // Remove quotes
             double stopLat = rs.getDouble("stop_lat");

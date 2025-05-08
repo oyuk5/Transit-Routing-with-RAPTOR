@@ -1,4 +1,4 @@
-package Trips;
+package Trips.models;
 
 import Trips.Utils.TimeUtils;
 

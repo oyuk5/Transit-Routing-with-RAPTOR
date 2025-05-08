@@ -2,9 +2,11 @@ package Trips;
 
 import java.sql.Connection;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import DB.DBManager;
 import Trips.Utils.TimeUtils;
+import models.Coordinates;
 import models.Stop;
 
 public class FindTrips{
@@ -19,25 +21,30 @@ public class FindTrips{
         } catch (Exception e){
             throw new RuntimeException(e);
         }
-        String originStopId = "10539";
-        //OR
-        double lat = 54.75848;
-        double lon = 25.27229;
-        String destinationStopId = "6650";
+        double lat1 = 54.75848;
+        double lon1 = 25.27229;
+        double lat2 = 54.8;
+        double lon2 = 25.2;
+        
 
         String departureTimeByWalk = "04:42:00";
 
         FindStop findStop = new FindStop();
-        ArrayList<Stop> stops = findStop.CalculateAroundStops(lat, lon, 500);
-        ArrayList<String> departureTimes = new ArrayList<>();
-        for (Stop stop : stops) {
-            double departureTimeSec = timeUtils.timeToSeconds(departureTimeByWalk) + findStop.CalculateWalkToStop(stop, lat, lon);
-            String departureTime = timeUtils.formatTime((int) departureTimeSec);
-            departureTimes.add(departureTime);
-
+        Coordinates coordinates1 = new Coordinates(lat1, lon1);
+        Coordinates coordinates2 = new Coordinates(lat2, lon2);
+        ArrayList<Stop> startStops = findStop.CalculateAroundStops(lat1, lon1, 5000);
+        ArrayList<Stop> destinationStops = findStop.CalculateAroundStops(lat2, lon2, 5000);
+        HashMap<Stop, Integer> startStopTimes = new HashMap<>();
+        for (Stop stop : startStops) {
+            int departureTimeSec =(int)(timeUtils.timeToSeconds(departureTimeByWalk) + findStop.CalculateWalkToStop(stop, lat1, lon1));
+            startStopTimes.put(stop, departureTimeSec);
         }
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);
-        raptor.run(originStopId, destinationStopId, departureTimeByWalk);
+        raptor.run(startStopTimes);
+        BaseStructuresForRaptor baseStructures = new BaseStructuresForRaptor();
+        int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
+        DisplayPath displayPath = new DisplayPath();
+        displayPath.printPathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, coordinates1, timeUtils.timeToSeconds(departureTimeByWalk), coordinates2, findStop);
     }
 }

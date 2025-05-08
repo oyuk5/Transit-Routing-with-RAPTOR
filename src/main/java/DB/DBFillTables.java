@@ -15,8 +15,8 @@ public class DBFillTables {
         PreparedStatement pstmt = null;
 
         try {
-            TransferPopulator fillTransfersTable = new TransferPopulator();
-            fillTransfersTable.populateTransfersTable(conn);
+            // TransferPopulator fillTransfersTable = new TransferPopulator();
+            // fillTransfersTable.populateTransfersTable(conn);
             String headerLine = br.readLine();
 
             String[] csvHeadersArray = headerLine.split(",");
@@ -24,7 +24,6 @@ public class DBFillTables {
             for (String header : csvHeadersArray) {
                 csvHeaders.add(cleanColumnName(header));
             }
-            System.out.println("CSV Headers: " + csvHeaders);
 
             ArrayList<String> columnsInTable = dbInfo.getTableColumns(conn, tableName);
             ArrayList<Integer> columnMapping = createColumnMapping(csvHeaders, columnsInTable);
@@ -40,7 +39,6 @@ public class DBFillTables {
 
             String line;
             int rowCount = 0;
-            int totalRows = 0;
 
             while ((line = br.readLine()) != null) {
                 if (line.trim().isEmpty()) {
@@ -57,7 +55,6 @@ public class DBFillTables {
                 if (rowCount >= batchSize) {
                     pstmt.executeBatch();
                     conn.commit();
-                    totalRows += rowCount;
                     rowCount = 0;
                 }
             }

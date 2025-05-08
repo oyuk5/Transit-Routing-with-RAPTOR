@@ -1,5 +1,11 @@
 package Trips;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
 import DB.DBManager;
 import Trips.Utils.DistanceCalculator;
 import Trips.Utils.MetersCalculator;
@@ -7,12 +13,6 @@ import Trips.Utils.Walk;
 import Trips.Utils.WalkingMeters;
 import models.Coordinates;
 import models.Stop;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 
 public class FindStop {
     private DBManager dbManager = new DBManager();
@@ -65,7 +65,7 @@ ORDER BY distance ASC;
                 System.out.println("query");
                 while (rs.next()) {
                     Coordinates coordinates = new Coordinates(Double.parseDouble(rs.getString("stop_lat")), Double.parseDouble(rs.getString("stop_lon")));
-                    Stop stop = new Stop(Integer.parseInt(rs.getString("stop_id")), rs.getString("stop_name"), coordinates);
+                    Stop stop = new Stop(rs.getString("stop_id"), rs.getString("stop_name"), coordinates);
                     stops.add(stop);
                 }
             }

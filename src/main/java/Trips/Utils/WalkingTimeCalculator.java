@@ -2,7 +2,7 @@ package Trips.Utils;
 import org.geotools.referencing.GeodeticCalculator;
 
 public class WalkingTimeCalculator {
-    private final double WALKINGSPEED = 1.38;
+    private final double WALKINGSPEED = 5/3.6;
     
     private GeodeticCalculator calc = new GeodeticCalculator();
     

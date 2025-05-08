@@ -26,10 +26,9 @@ public class RoutingEngine {
 
     public static void main(String[] args) throws Exception {
         //lastFunctionToDeleteTableValues();
-        ZipToDatabase zipToDatabase = new ZipToDatabase("gtfs.zip");
+        //ZipToDatabase zipToDatabase = new ZipToDatabase("netherlands.zip");
         FindTrips findTrips = new FindTrips();
         findTrips.example();
-        //new RoutingEngine().run();
     }
 
     public void run() throws IOException {

@@ -15,7 +15,7 @@ public class FootpathTransfersGenerator {
     private  int maxFootpathTransferTime =5 *60;
     private static final WalkingTimeCalculator walkingTimeCalculator = new WalkingTimeCalculator();
 
-    private static double WALKING_SPEED_MPS_FOR_BOUNDING_BOX = 1.38;
+    private static double WALKING_SPEED_MPS_FOR_BOUNDING_BOX = 5/3.6;
     private static final double METERS_PER_DEGREE_LAT_APPROX = 111000.0;
 
     public Map<String, Set<Transfer>> generateFootpathTransfers(List<StopData> allStopsDataOriginal) {
@@ -26,7 +26,7 @@ public class FootpathTransfersGenerator {
                     "stop data is empty.");
             return footpathGraph;
         }
-        if (allStopsDataOriginal.size() <500) {
+        if (allStopsDataOriginal.size() <5000) {
            maxFootpathTransferTime = 50*60;
         }
         

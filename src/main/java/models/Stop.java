@@ -2,17 +2,17 @@ package models;
 
 public class Stop {
 
-    private int stopId;
+    private String stopId;
     private String name;
     private Coordinates coordinates;
 
-    public Stop(int stopId, String name, Coordinates coordinates) {
+    public Stop(String stopId, String name, Coordinates coordinates) {
         this.stopId = stopId;
         this.name = name;
         this.coordinates = coordinates;
     }
 
-    public int getStopId() {
+    public String getStopId() {
         return stopId;
     }
 
@@ -24,7 +24,7 @@ public class Stop {
         return coordinates;
     }
 
-    public void setStopId(int stopId) {
+    public void setStopId(String stopId) {
         this.stopId = stopId;
     }
 

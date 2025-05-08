@@ -11,10 +11,12 @@ import java.util.Queue;
 import java.util.Set;
 
 import Trips.Utils.TimeUtils;
+import Trips.models.JourneySegment;
 import Trips.models.StopTime;
 import Trips.models.Transfer;
 import Trips.models.TransitData;
 import Trips.models.Trip;
+import models.Stop;
 
 public class RaptorAlgorithm extends BaseStructuresForRaptor {
 
@@ -31,14 +33,10 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         this.displayPath = new DisplayPath();
     }
 
-    public void run(String originStopId, String destinationStopId, String departureTimeStr) {
+    public void run(HashMap<Stop, Integer> stopTimes) {
         BaseStructuresForRaptor.clearData();
 
-        int departureTimeSeconds = timeUtils.timeToSeconds(departureTimeStr);
-        System.out.println("Starting RAPTOR search from " + originStopId + " to " + destinationStopId + " at "
-                + departureTimeStr);
-
-        initialize(originStopId, departureTimeSeconds);
+        initialize(stopTimes);
 
         boolean improvedInLastRound = true;
 
@@ -83,20 +81,11 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
             improvedInLastRound = raptorHelperMethods.wereAnyTimesImproved(k);
             if (!improvedInLastRound) {
                 System.out.println("No arrival times improved in round " + k + ". Stopping algorithm.");
-            } else {
-                int destTimeK = earliestArrivalTimes.get(k).getOrDefault(destinationStopId, INFINITY);
-                int destTimeKminus1 = earliestArrivalTimes.get(k - 1).getOrDefault(destinationStopId, INFINITY);
-                if (destTimeK < destTimeKminus1) {
-                    System.out
-                            .println("  Destination arrival time improved to: " + timeUtils.formatTime(destTimeK));
-                }
-            }
+            }         
         }
-
-        displayPath.printPath(destinationStopId, MAX_ROUNDS, originStopId);
     }
 
-    private void initialize(String originStopId, int departureTimeSeconds) throws IllegalArgumentException {
+    private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         System.out.println("Initializing data structures...");
         Map<String, Integer> initialTimes = new HashMap<>();
         boolean originFound = false;
@@ -108,15 +97,20 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
 
         System.out.println("Initialized " + initialTimes.size() + " stops with INFINITY arrival time.");
 
-        initialTimes.put(originStopId, departureTimeSeconds);
         earliestArrivalTimes.put(0, initialTimes);
 
         Map<String, JourneySegment> initialPredecessors = new HashMap<>();
-        initialPredecessors.put(originStopId, new JourneySegment(originStopId, departureTimeSeconds));
-        predecessors.put(0, initialPredecessors);
-
         Set<String> initialMarkedStops = new HashSet<>();
-        initialMarkedStops.add(originStopId);
+
+        for (Map.Entry<Stop, Integer> entry : stopTimes.entrySet()) {
+            Stop stop = entry.getKey();
+            String stopId = String.valueOf(stop.getStopId());
+            int departureTime = entry.getValue();
+            initialMarkedStops.add(stopId);
+            initialTimes.put(stopId, departureTime);
+            initialPredecessors.put(stopId, new JourneySegment(stopId, departureTime));
+        }
+        predecessors.put(0, initialPredecessors);
         markedStops.put(0, initialMarkedStops);
     }
 
