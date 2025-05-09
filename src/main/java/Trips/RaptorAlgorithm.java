@@ -25,6 +25,7 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
     private RaptorHeleperMethods raptorHelperMethods;
     private DisplayPath displayPath;
     private TransitData transitData;
+    private int startTimeSeconds = 0; 
 
     public RaptorAlgorithm(Connection connection) {
         this.connection = connection;
@@ -33,8 +34,9 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         this.displayPath = new DisplayPath();
     }
 
-    public void run(HashMap<Stop, Integer> stopTimes) {
+    public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {
         BaseStructuresForRaptor.clearData();
+        this.startTimeSeconds = timeUtils.timeToSeconds(departureTime);
 
         initialize(stopTimes);
 
@@ -88,7 +90,7 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
     private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         System.out.println("Initializing data structures...");
         Map<String, Integer> initialTimes = new HashMap<>();
-        boolean originFound = false;
+
 
         // Pre-populate all stops with INFINITY time
         for (String stopId : transitData.allStopIds) {
@@ -118,42 +120,45 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
         List<Trip> tripsOnRoute = transitData.routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
         if (tripsOnRoute.isEmpty())
             return;
-
+    
         for (Trip trip : tripsOnRoute) {
             String currentBoardingStopId = null;
             int timeAtBoardingStopBeforeBoarding = INFINITY;
-
+            int actualVehicleDepartureTimeFromBoardingStop = INFINITY;
+    
             for (StopTime stopTime : trip.stopTimes()) {
                 String stopId = stopTime.stopId();
                 int arrivalTimeAtStopByTrip = stopTime.arrivalTime();
                 int departureTimeFromStopByTrip = stopTime.departureTime();
-
+    
                 if (currentBoardingStopId == null && markedStopsOnRoute.contains(stopId)) {
                     int arrivalAtBoardingCandidateOnPreviousRound = earliestArrivalTimes
                             .getOrDefault(k - 1, Collections.emptyMap())
                             .getOrDefault(stopId, INFINITY);
-
-                    if (arrivalAtBoardingCandidateOnPreviousRound <= departureTimeFromStopByTrip) {
+    
+                    if (arrivalAtBoardingCandidateOnPreviousRound <= departureTimeFromStopByTrip
+                            && departureTimeFromStopByTrip >= startTimeSeconds) {
                         currentBoardingStopId = stopId;
                         timeAtBoardingStopBeforeBoarding = arrivalAtBoardingCandidateOnPreviousRound;
+                        actualVehicleDepartureTimeFromBoardingStop = departureTimeFromStopByTrip;
                     }
                 }
                 if (currentBoardingStopId != null) {
                     int currentBestArrivalTimeAtPhysicalStop_K = earliestArrivalTimes
                             .getOrDefault(k, Collections.emptyMap())
                             .getOrDefault(stopId, INFINITY);
-
+    
                     if (arrivalTimeAtStopByTrip < currentBestArrivalTimeAtPhysicalStop_K) {
                         earliestArrivalTimes.get(k).put(stopId, arrivalTimeAtStopByTrip);
                         markedStops.computeIfAbsent(k, key -> new HashSet<>()).add(stopId);
-
+    
                         JourneySegment pred = new JourneySegment(
                                 currentBoardingStopId, // From where we boarded
                                 stopId, // where we are now
                                 trip.routeId(),
                                 false, // isTransfer = false
                                 arrivalTimeAtStopByTrip,
-                                timeAtBoardingStopBeforeBoarding);
+                                actualVehicleDepartureTimeFromBoardingStop);
                         predecessors.computeIfAbsent(k, key -> new HashMap<>()).put(stopId, pred);
                     }
                 }

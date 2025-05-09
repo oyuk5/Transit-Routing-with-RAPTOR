@@ -26,7 +26,6 @@ public class FindTrips{
         double lon1 = 25.27229;
         double lat2 = 54.8;
         double lon2 = 25.2;
-        
         //{"routeFrom":{"lat":54.75848, "lon":25.27229}, "to":{"lat":54.8, "lon":25.2}, "startingAt":"12:00"}
         String departureTimeByWalk = "19:42:00";
 
@@ -42,7 +41,7 @@ public class FindTrips{
         }
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);
-        raptor.run(startStopTimes);
+        raptor.run(startStopTimes,departureTimeByWalk);
         BaseStructuresForRaptor baseStructures = new BaseStructuresForRaptor();
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         DisplayPath displayPath = new DisplayPath();
@@ -72,7 +71,7 @@ public class FindTrips{
         }
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);
-        raptor.run(startStopTimes);
+        raptor.run(startStopTimes, departureTime);
         BaseStructuresForRaptor baseStructures = new BaseStructuresForRaptor();
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         DisplayPath displayPath = new DisplayPath();
