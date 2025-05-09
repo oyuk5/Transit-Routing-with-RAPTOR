@@ -27,7 +27,7 @@ public class FindTrips{
         double lon2 = 25.2;
         
 
-        String departureTimeByWalk = "04:42:00";
+        String departureTimeByWalk = "12:42:00";
 
         FindStop findStop = new FindStop();
         Coordinates coordinates1 = new Coordinates(lat1, lon1);
@@ -41,7 +41,7 @@ public class FindTrips{
         }
 
         RaptorAlgorithm raptor = new RaptorAlgorithm(conn);
-        raptor.run(startStopTimes);
+        raptor.run(startStopTimes,departureTimeByWalk);
         BaseStructuresForRaptor baseStructures = new BaseStructuresForRaptor();
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         DisplayPath displayPath = new DisplayPath();

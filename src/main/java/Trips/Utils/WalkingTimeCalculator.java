@@ -15,7 +15,4 @@ public class WalkingTimeCalculator {
         calc.setDestinationGeographicPoint(lon2, lat2);
         return calc.getOrthodromicDistance();
     }
-
-
-
 }
