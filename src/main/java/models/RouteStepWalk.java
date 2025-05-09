@@ -46,5 +46,13 @@ public class RouteStepWalk extends RouteStep {
         );
     }
 
+    @Override
+    public String getMode() {
+        return mode;
+    }
     
+    @Override
+    public Coordinates getTo() {
+        return to;
+    }
 }

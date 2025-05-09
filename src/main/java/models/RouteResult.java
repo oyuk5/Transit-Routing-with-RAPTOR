@@ -26,4 +26,8 @@ public class RouteResult {
         return json;
     }
 
+
+    public List<RouteStep> getList(){
+        return steps;
+    }
 }

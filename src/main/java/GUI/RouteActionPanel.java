@@ -7,15 +7,31 @@ import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.io.File;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import javax.swing.event.MouseInputListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.viewer.DefaultWaypoint;
+import org.jxmapviewer.viewer.GeoPosition;
+import org.jxmapviewer.viewer.Waypoint;
+import org.jxmapviewer.viewer.WaypointPainter;
+import org.jxmapviewer.painter.Painter;
+
+
 import models.Coordinates;
+import models.RouteResult;
+import models.RouteStep;
+import models.RouteStepRide;
 import DB.ZipToDatabase;
+import Trips.FindTrips;
 
 import javax.smartcardio.Card;
 
@@ -145,7 +161,13 @@ public class RouteActionPanel extends ActionPanel {
 
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
-        // Implement route planning logic here
+        FindTrips finder = new FindTrips();
+        try{
+            RouteResult result = finder.run(start, end, departureTime);
+            drawRoute(start, result);
+        } catch (Exception e) {
+            showError("Error drawing:" + e);
+        }
     }
 
     private void showError(String message) {
@@ -175,10 +197,53 @@ public class RouteActionPanel extends ActionPanel {
         return true;
     }
 
-
-
     @Override
     public void clearComponents() {
         statusLabel.setText("No GTFS data loaded");
+    }
+
+
+    public void drawRoute(Coordinates startingCoordinates, RouteResult result){
+        MediatorGUI mediator = getMediator();
+        JXMapViewer map = mediator.getMapViewer();
+        List<GeoPosition> track = new ArrayList<>();
+        Set<Waypoint> waypoints = new HashSet<>();
+
+        track.add(new GeoPosition(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
+        waypoints.add(new DefaultWaypoint(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
+
+        for (RouteStep step: result.getList()){
+            Coordinates nextCoord = step.getTo();
+            waypoints.add(new DefaultWaypoint(nextCoord.getLatitude(), nextCoord.getLongitude()));
+
+
+            if(step.getMode().equals("ride")){
+                //add track marshrut
+                addRideTrack(track,  (RouteStepRide)step);
+            }
+
+
+            track.add(new GeoPosition(nextCoord.getLatitude(), nextCoord.getLongitude()));
+
+        }
+
+        RoutePainter routePainter = new RoutePainter(track);
+
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
+        waypointPainter.setWaypoints(waypoints);
+
+        // Create a compound painter that uses both the route-painter and the waypoint-painter
+        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
+        painters.add(routePainter);
+        painters.add(waypointPainter);
+
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(painters);
+        map.setOverlayPainter(painter);
+        map.repaint();
+    }
+
+    private void addRideTrack(List<GeoPosition> track, RouteStepRide step){
+        DatabaseAdapterGUI database = getMediator().getDatabase();
+        
     }
 }
