@@ -1,6 +1,9 @@
 package Trips.models;
 
 import Trips.Utils.TimeUtils;
+import models.RouteStep;
+import models.RouteStepRide;
+import models.RouteStepWalk;
 
 public class JourneySegment {
     public final String previousStopId;
@@ -46,6 +49,17 @@ public class JourneySegment {
             return "Trip " + tripId + ": board at [" + previousStopId + "] (after "
                     + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at ["
                     + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
+        }
+    }
+
+    public RouteStep toRouteStep(){
+        TimeUtils timeUtils = new TimeUtils();
+        if(isTransfer){
+            int duration = (arrivalTime-timeAtPrevStopBeforeAction) / 60;
+            return new RouteStepWalk(arrivalStopIdCurrentSegment, duration, timeUtils.toHourMin(timeAtPrevStopBeforeAction));
+        } else {
+            int duration = (arrivalTime-timeAtPrevStopBeforeAction) / 60;
+            return new RouteStepRide(arrivalStopIdCurrentSegment, duration, timeUtils.toHourMin(timeAtPrevStopBeforeAction), tripId);
         }
     }
 }

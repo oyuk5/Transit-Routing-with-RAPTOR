@@ -1,8 +1,15 @@
 package models;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.Map;
 
+import DB.DBManager;
+
 public class RouteStepRide extends RouteStep {
+
+    private RouteDatabaseHelper helper = new RouteDatabaseHelper();
 
     private String mode = "ride";
     private Coordinates to;
@@ -19,6 +26,15 @@ public class RouteStepRide extends RouteStep {
         this.routeInfo = routeInfo;
     }
 
+    public RouteStepRide(String stop_id, int duration, String startTime, String trip_id) {
+        Stop nameAndCoord = helper.getStopNameAndCoordinates(stop_id);
+        this.to = nameAndCoord.getCoordinates();
+        this.duration = duration;
+        this.startTime = startTime;
+        this.stopName = nameAndCoord.getName();
+        this.routeInfo =helper.getRouteInfo(trip_id);
+    }
+
     @Override
     public Map<String, Object> toJSON() {
         return Map.of(
@@ -30,5 +46,6 @@ public class RouteStepRide extends RouteStep {
                 "route", routeInfo.toJSON()
         );
     }
+
 
 }

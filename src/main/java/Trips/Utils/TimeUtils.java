@@ -26,4 +26,23 @@ public class TimeUtils {
          return String.format("%02d:%02d:%02d", hours, minutes, seconds);
      }
 
+     public String toHourMin(String stringtime) {
+        try {
+            String[] parts = stringtime.split(":");
+            int hours = Integer.parseInt(parts[0]);
+            int minutes = Integer.parseInt(parts[1]);
+            return String.format("%02d:%02d", hours, minutes);
+        } catch (Exception e) {
+            System.err.println("Not possible to retrieve seconds from time" + stringtime + " - " + e.getMessage());
+            return null;
+        }
+     }
+
+     public String toHourMin(int seconds) {
+        if (seconds == INFINITY) return "INFINITY";
+        int hours = seconds / 3600;
+        int minutes = (seconds % 3600) / 60;
+        return String.format("%02d:%02d", hours, minutes);
+     }
+
 }

@@ -7,6 +7,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Arrays;
@@ -71,7 +72,7 @@ public class ZipToDatabase extends SQL {
 
                 // Process the buffered content
                 try (ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
-                     InputStreamReader isr = new InputStreamReader(bais);
+                     InputStreamReader isr = new InputStreamReader(bais, StandardCharsets.UTF_8);
                      BufferedReader br = new BufferedReader(isr)) {
                     
                     String tableName = entryName.replace(".txt", "");

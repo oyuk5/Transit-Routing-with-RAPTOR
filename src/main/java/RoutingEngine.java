@@ -27,9 +27,9 @@ public class RoutingEngine {
     public static void main(String[] args) throws Exception {
         //lastFunctionToDeleteTableValues();
         //ZipToDatabase zipToDatabase = new ZipToDatabase("netherlands.zip");
-        FindTrips findTrips = new FindTrips();
-        findTrips.example();
-    }
+        lastFunctionToDeleteTableValues();
+        new RoutingEngine().run(); 
+    }  
 
     public void run() throws IOException {
         System.err.println("Starting");
@@ -54,7 +54,7 @@ public class RoutingEngine {
                 if(request.containsKey("load")) {
                     String zipFilePath = (String) request.get("load");
                     try {
-                        lastFunctionToDeleteTableValues();
+                        DBManager db = new DBManager();
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
                         sendOk("loaded");
                     } catch (Exception e) {
@@ -79,12 +79,15 @@ public class RoutingEngine {
                     try {
                         //Run algorithm
                         //RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint, startTime);
-                        ///*
+                        FindTrips findTrips = new FindTrips();
+                        
+                        RouteResult routeResult = findTrips.run(sourcePoint, destinationPoint, startTime);
+                        /*
                         //Example of a route result for testing purposes 
                         RouteResult routeResult = new RouteResult();
                         routeResult.addRouteStep(new RouteStepWalk(new Coordinates(3, 3), 1, "08:30"));
                         routeResult.addRouteStep(new RouteStepRide(new Coordinates(2, 2), 6, "08:35", "Hoofdstraat", new RouteInfo("My Bus Company", "5", "Bus Number 5", "Naar Hoofdstraat")));
-                        //*/
+                        */
                         sendOk(routeResult.toJSON());
                         continue;
                     } catch (Exception e) {

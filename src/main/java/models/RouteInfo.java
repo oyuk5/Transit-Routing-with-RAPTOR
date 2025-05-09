@@ -14,6 +14,8 @@ public class RouteInfo {
         this.longName = longName;
         this.headSign = headSign;
     }
+
+
     public  Map<String, Object> toJSON() {
         return Map.of(
                 "operator", operator,

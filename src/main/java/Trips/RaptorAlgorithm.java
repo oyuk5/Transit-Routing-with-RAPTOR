@@ -150,7 +150,7 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
                         JourneySegment pred = new JourneySegment(
                                 currentBoardingStopId, // From where we boarded
                                 stopId, // where we are now
-                                trip.tripId(),
+                                trip.routeId(),
                                 false, // isTransfer = false
                                 arrivalTimeAtStopByTrip,
                                 timeAtBoardingStopBeforeBoarding);
