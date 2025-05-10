@@ -223,6 +223,7 @@ public class RouteActionPanel extends ActionPanel {
 
         track.add(new GeoPosition(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
         waypoints.add(new DefaultWaypoint(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
+        Coordinates previousCoordinates = startingCoordinates;
 
         for (RouteStep step: result.getList()){
             Coordinates nextCoord = step.getTo();
@@ -231,12 +232,10 @@ public class RouteActionPanel extends ActionPanel {
 
             if(step.getMode().equals("ride")){
                 //add track marshrut
-                addRideTrack(track,  (RouteStepRide)step);
+                addRideTrack(track, previousCoordinates, (RouteStepRide)step);
             }
-
-
             track.add(new GeoPosition(nextCoord.getLatitude(), nextCoord.getLongitude()));
-
+            previousCoordinates = nextCoord;
         }
 
         RoutePainter routePainter = new RoutePainter(track);
@@ -254,8 +253,14 @@ public class RouteActionPanel extends ActionPanel {
         map.repaint();
     }
 
-    private void addRideTrack(List<GeoPosition> track, RouteStepRide step){
+    private void addRideTrack(List<GeoPosition> track, Coordinates start, RouteStepRide step){
         DatabaseAdapterGUI database = getMediator().getDatabase();
-        
+        Coordinates finish = step.getTo();
+        String trackId = step.getTripId();
+        List<Coordinates> coordinates = database.getCoordinatesOnRoute(trackId, start, finish);
+        for(Coordinates coord: coordinates){
+            track.add(new GeoPosition(coord.getLatitude(), coord.getLongitude()));
+        }
+
     }
 }

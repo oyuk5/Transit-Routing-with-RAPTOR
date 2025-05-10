@@ -55,4 +55,55 @@ public class DatabaseAdapterGUI {
 
         return stopList;
     }
+
+    public List<Coordinates> getCoordinatesOnRoute(String tripId, Coordinates start, Coordinates finish){
+        if(conn == null){
+            throw new RuntimeException("Connection is null");
+        }
+        String sqlRequest = """
+                SELECT s.shape_pt_lat, s.shape_pt_lon FROM trips t
+                JOIN shapes s ON s.shape_id = t.shape_id
+                WHERE t.trip_id = ? 
+                AND s.shape_pt_sequence >
+                (SELECT s.shape_pt_sequence FROM trips t
+                JOIN shapes s ON s.shape_id = t.shape_id
+                WHERE t.trip_id = ? and s.shape_pt_lat = ? and s.shape_pt_lon = ?) 
+                AND s.shape_pt_sequence <
+                (SELECT s.shape_pt_sequence FROM trips t
+                JOIN shapes s ON s.shape_id = t.shape_id
+                WHERE t.trip_id = ? and s.shape_pt_lat = ? and s.shape_pt_lon = ?)
+                ORDER BY s.shape_pt_sequence;
+                """;
+
+        List<Coordinates> coordBetween = new ArrayList<>();
+        double start_lat = start.getLatitude();
+        double start_lon = start.getLongitude();
+        double finish_lat = finish.getLatitude();
+        double finish_lon = finish.getLongitude();
+        
+        try(PreparedStatement stmt = conn.prepareStatement(sqlRequest)) {
+            stmt.setString(1, tripId);
+            stmt.setString(2, tripId);
+            stmt.setDouble(3, start_lat);
+            stmt.setDouble(4, start_lon);
+            stmt.setString(5, tripId);
+            stmt.setDouble(6, finish_lat);
+            stmt.setDouble(7, finish_lon);
+            try (ResultSet rs = stmt.executeQuery()) {
+                //System.out.println("query");
+                while(rs.next()){
+                    double lat = rs.getDouble("shape_pt_lat");
+                    double lon = rs.getDouble("shape_pt_lon");
+                    Coordinates coor = new Coordinates(lat, lon);
+                    coordBetween.add(coor);
+                } 
+            }
+        } catch (Exception e) {
+            // TODO: handle exception
+            System.err.println("SQL Error getting routes serving stops: " + e.getMessage());
+            throw new RuntimeException("SQL Error getting routes serving stops");
+        }
+
+        return coordBetween;
+    }
 }

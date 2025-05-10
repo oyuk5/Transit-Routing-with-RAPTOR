@@ -17,13 +17,15 @@ public class RouteStepRide extends RouteStep {
     private String startTime;
     private String stopName;
     private RouteInfo routeInfo;
+    private String trip_id;
 
-    public RouteStepRide(Coordinates to, int duration, String startTime, String arrivalStopName, RouteInfo routeInfo) {
+    public RouteStepRide(Coordinates to, int duration, String startTime, String arrivalStopName, RouteInfo routeInfo, String trip_id) {
         this.to = to;
         this.duration = duration;
         this.startTime = startTime;
         this.stopName = arrivalStopName;
         this.routeInfo = routeInfo;
+        this.trip_id = "";
     }
 
     public RouteStepRide(String stop_id, int duration, String startTime, String trip_id) {
@@ -32,7 +34,9 @@ public class RouteStepRide extends RouteStep {
         this.duration = duration;
         this.startTime = startTime;
         this.stopName = nameAndCoord.getName();
-        this.routeInfo =helper.getRouteInfo(trip_id);
+        this.trip_id = trip_id;
+        this.routeInfo = helper.getRouteInfo(trip_id);
+
     }
 
     @Override
@@ -55,5 +59,9 @@ public class RouteStepRide extends RouteStep {
     @Override
     public Coordinates getTo() {
         return to;
+    }
+
+    public String getTripId(){
+        return trip_id;
     }
 }

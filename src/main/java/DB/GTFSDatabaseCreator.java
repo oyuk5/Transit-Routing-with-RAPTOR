@@ -20,6 +20,7 @@ public class GTFSDatabaseCreator extends SQL {
                 createGTFSTripsTable(conn);
                 createGTFSCalendarTable(conn);
                 createteGTFSTransfersTable(conn);
+                createteGTFSShapesTable(conn);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -93,6 +94,7 @@ public class GTFSDatabaseCreator extends SQL {
                 trip_headsign TEXT NOT NULL,
                 route_id TEXT NOT NULL,
                 service_id TEXT NOT NULL,
+                shape_id TEXT NOT NULL,
                 FOREIGN KEY (route_id) REFERENCES routes(route_id)
             );
         """;
@@ -127,5 +129,17 @@ public class GTFSDatabaseCreator extends SQL {
             );
         """;
         executeSQL(conn, createTransfersTable);
+    }
+    private void createteGTFSShapesTable(Connection conn) throws Exception {
+        String createShapesTable = """
+            CREATE TABLE IF NOT EXISTS shapes (
+                shape_id TEXT NOT NULL,
+                shape_pt_lat REAL NOT NULL,
+                shape_pt_lon REAL NOT NULL,
+                shape_pt_sequence INTEGER NOT NULL,
+                PRIMARY KEY (shape_id, shape_pt_sequence)
+            );
+        """;
+        executeSQL(conn, createShapesTable);
     }
 }
