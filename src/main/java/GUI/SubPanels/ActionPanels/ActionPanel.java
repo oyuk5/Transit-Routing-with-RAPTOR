@@ -1,4 +1,4 @@
-package GUI;
+package GUI.SubPanels.ActionPanels;
 
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
@@ -17,6 +17,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
+
+import GUI.Utilities.MediatorGUI;
+
 import javax.smartcardio.Card;
 import javax.swing.Box;
 import javax.swing.BoxLayout;

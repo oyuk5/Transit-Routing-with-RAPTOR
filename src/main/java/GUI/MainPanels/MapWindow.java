@@ -1,4 +1,4 @@
-package GUI;
+package GUI.MainPanels;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -35,6 +35,13 @@ import org.jxmapviewer.viewer.TileFactoryInfo;
 import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
+import GUI.SubPanels.ControlPanel;
+import GUI.Utilities.ClickMapAdapter;
+import GUI.Utilities.CustomOfflineFactoryInfo;
+import GUI.Utilities.DatabaseAdapterGUI;
+import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.PanMouseInputListenerWithLimits;
+import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
 import models.Stop;
 import org.jxmapviewer.viewer.WaypointPainter;
 

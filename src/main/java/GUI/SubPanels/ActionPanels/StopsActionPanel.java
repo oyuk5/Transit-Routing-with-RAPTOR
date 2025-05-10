@@ -1,4 +1,4 @@
-package GUI;
+package GUI.SubPanels.ActionPanels;
 
 import javax.swing.BoxLayout;
 import javax.swing.ComboBoxModel;
@@ -38,6 +38,8 @@ import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
+import GUI.Utilities.DatabaseAdapterGUI;
+import GUI.Utilities.MediatorGUI;
 import models.Stop;
 
 import javax.smartcardio.Card;

@@ -1,4 +1,4 @@
-package GUI;
+package GUI.SubPanels;
 
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
@@ -30,6 +30,12 @@ import org.jxmapviewer.viewer.DefaultTileFactory;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactory;
 import org.jxmapviewer.viewer.TileFactoryInfo;
+
+import GUI.SubPanels.ActionPanels.ActionPanel;
+import GUI.SubPanels.ActionPanels.HeatmapActionPanel;
+import GUI.SubPanels.ActionPanels.RouteActionPanel;
+import GUI.SubPanels.ActionPanels.StopsActionPanel;
+import GUI.Utilities.MediatorGUI;
 
 public class ControlPanel extends JPanel {
 

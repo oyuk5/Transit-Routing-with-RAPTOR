@@ -1,4 +1,4 @@
-package GUI;
+package GUI.Utilities;
 
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -6,6 +6,7 @@ import java.awt.event.MouseEvent;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
 
+import GUI.MainPanels.MapWindow;
 import models.Coordinates;
 
 public class ClickMapAdapter extends MouseAdapter {

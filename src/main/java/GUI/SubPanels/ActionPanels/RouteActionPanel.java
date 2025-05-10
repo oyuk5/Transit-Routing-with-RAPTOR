@@ -1,4 +1,4 @@
-package GUI;
+package GUI.SubPanels.ActionPanels;
 
 import javax.swing.*;
 import java.awt.BorderLayout;
@@ -31,6 +31,10 @@ import models.RouteResult;
 import models.RouteStep;
 import models.RouteStepRide;
 import DB.ZipToDatabase;
+import GUI.SubPanels.ChooseCoordinatePanel;
+import GUI.Utilities.DatabaseAdapterGUI;
+import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.RoutePainter;
 import Trips.FindTrips;
 
 import javax.smartcardio.Card;
@@ -132,7 +136,7 @@ public class RouteActionPanel extends ActionPanel {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Select GTFS Data File");
         fileChooser.setFileFilter(new FileNameExtensionFilter("ZIP files", "zip"));
-        
+        fileChooser.setCurrentDirectory(new File("."));
         int result = fileChooser.showOpenDialog(this);
         if (result == JFileChooser.APPROVE_OPTION) {
             File selectedFile = fileChooser.getSelectedFile();

@@ -1,4 +1,4 @@
-package GUI;
+package GUI.Utilities;
 
 
 import java.awt.Dimension;

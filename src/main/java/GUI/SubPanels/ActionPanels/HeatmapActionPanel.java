@@ -1,4 +1,4 @@
-package GUI;
+package GUI.SubPanels.ActionPanels;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -19,6 +19,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
 
+import GUI.SubPanels.ChooseCoordinatePanel;
+import GUI.Utilities.MediatorGUI;
 import models.Coordinates;
 
 import javax.smartcardio.Card;

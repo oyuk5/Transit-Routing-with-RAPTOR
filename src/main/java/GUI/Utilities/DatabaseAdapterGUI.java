@@ -1,4 +1,4 @@
-package GUI;
+package GUI.Utilities;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

@@ -1,4 +1,4 @@
-package GUI;
+package GUI.MainPanels;
 
 public class StartGUI {
     public static void main(String[] args) {
