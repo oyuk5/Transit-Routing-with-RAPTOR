@@ -106,6 +106,12 @@ public class ZipToDatabase extends SQL {
                 conn.commit();
                 LOGGER.info("Successfully committed all GTFS data to database");
             }
+            //modyfing to fix going back in time
+            if(conn != null){
+                InitialModifications mod = new InitialModifications(conn);
+                mod.modifyGTFS();
+                LOGGER.info("Successfully modified some data to database");
+            }
             
         } catch (Exception e) {
             LOGGER.severe("Critical error during GTFS data processing: " + e.getMessage());
@@ -129,6 +135,8 @@ public class ZipToDatabase extends SQL {
                 }
             }
         }
+
+        
     }
 
     private void verifyRequiredTables(Connection conn, String[] requiredTables) throws SQLException {
