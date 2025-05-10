@@ -45,5 +45,18 @@ public class DBManager extends SQL {
             clearTable(conn, tableName);
         }
     }
+    protected void dropTable(Connection conn, String tableName) throws Exception {
+        String sql = "DROP TABLE " + tableName;
+        Statement stmt = conn.createStatement();
+        int rowsDeleted = stmt.executeUpdate(sql);
+        stmt.close();
+    }
+
+    public void dropAllTables(Connection conn) throws Exception {
+        ArrayList<String> tableNames = getTableNames(conn);
+        for (String tableName : tableNames) {
+            dropTable(conn, tableName);
+        }
+    }
 
 }

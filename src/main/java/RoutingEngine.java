@@ -55,6 +55,7 @@ public class RoutingEngine {
                     String zipFilePath = (String) request.get("load");
                     try {
                         DBManager db = new DBManager();
+                        db.clearDataInAllTables(db.connect());
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
                         sendOk("loaded");
                     } catch (Exception e) {

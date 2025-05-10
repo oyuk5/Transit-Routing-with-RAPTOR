@@ -30,6 +30,7 @@ import models.Coordinates;
 import models.RouteResult;
 import models.RouteStep;
 import models.RouteStepRide;
+import DB.DBManager;
 import DB.ZipToDatabase;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
@@ -145,6 +146,8 @@ public class RouteActionPanel extends ActionPanel {
             // Run the import in a background thread to keep UI responsive
             new Thread(() -> {
                 try {
+                    DBManager db = new DBManager();
+                    db.clearDataInAllTables(db.connect());
                     new ZipToDatabase(selectedFile.getAbsolutePath());
                     SwingUtilities.invokeLater(() -> {
                         statusLabel.setText("GTFS data imported successfully!");
@@ -157,6 +160,11 @@ public class RouteActionPanel extends ActionPanel {
                     SwingUtilities.invokeLater(() -> {
                         statusLabel.setText("Failed to import GTFS data");
                         showError("Failed to import GTFS data: " + ex.getMessage());
+                    });
+                } catch (Exception e){
+                    SwingUtilities.invokeLater(() -> {
+                        statusLabel.setText("Failed to import GTFS data");
+                        showError("NonSQL error: " + e.getMessage());
                     });
                 }
             }).start();
