@@ -25,8 +25,8 @@ public class RoutingEngine {
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
     public static void main(String[] args) throws Exception {
-        //lastFunctionToDeleteTableValues();
-        //ZipToDatabase zipToDatabase = new ZipToDatabase("netherlands.zip");
+        lastFunctionToDeleteTableValues();
+        ZipToDatabase zipToDatabase = new ZipToDatabase("netherlands.zip");
         lastFunctionToDeleteTableValues();
         new RoutingEngine().run(); 
     }  
