@@ -173,15 +173,14 @@ public class RouteActionPanel extends ActionPanel {
 
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
-        FindTrips finder = new FindTrips();
-        try{
+        try {
+            FindTrips finder = new FindTrips();
             RouteResult result = finder.run(start, end, departureTime);
             drawRoute(start, result);
         } catch (Exception e) {
-            showError("Error drawing:" + e);
+            showError("Error planning route: " + e.getMessage());
         }
     }
-
     private void showError(String message) {
         JOptionPane.showMessageDialog(this,
             message,

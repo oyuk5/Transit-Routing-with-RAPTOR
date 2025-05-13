@@ -23,15 +23,13 @@ public class RaptorAlgorithm extends BaseStructuresForRaptor {
     private Connection connection;
     private TimeUtils timeUtils = new TimeUtils();
     private RaptorHeleperMethods raptorHelperMethods;
-    private DisplayPath displayPath;
     private TransitData transitData;
     private int startTimeSeconds = 0; 
 
-    public RaptorAlgorithm(Connection connection) {
+    public RaptorAlgorithm( TransitData transitData) {
         this.connection = connection;
-        this.transitData = new TransitData(connection);
+        this.transitData = transitData;
         this.raptorHelperMethods = new RaptorHeleperMethods(transitData);
-        this.displayPath = new DisplayPath();
     }
 
     public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {

@@ -12,22 +12,17 @@ import com.leastfixedpoint.json.JSONWriter;
 import DB.DBManager;
 import DB.ZipToDatabase;
 import Trips.FindTrips;
-import models.Coordinates; 
-import models.RouteInfo;
+import models.Coordinates;
 import models.RouteResult;
-import models.RouteStepRide;
-import models.RouteStepWalk;
 
 public class RoutingEngine {
+    private FindTrips findTrips=null;
     private JSONReader requestReader =
         new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter =
         new JSONWriter<>(new OutputStreamWriter(System.out));
 
     public static void main(String[] args) throws Exception {
-        lastFunctionToDeleteTableValues();
-        ZipToDatabase zipToDatabase = new ZipToDatabase("netherlands.zip");
-        lastFunctionToDeleteTableValues();
         new RoutingEngine().run(); 
     }  
 
@@ -57,6 +52,7 @@ public class RoutingEngine {
                         DBManager db = new DBManager();
                         db.clearDataInAllTables(db.connect());
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
+                        findTrips = new FindTrips();
                         sendOk("loaded");
                     } catch (Exception e) {
                         sendError("Failed to load zip file: " + e.getMessage());
@@ -80,7 +76,6 @@ public class RoutingEngine {
                     try {
                         //Run algorithm
                         //RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint, startTime);
-                        FindTrips findTrips = new FindTrips();
                         
                         RouteResult routeResult = findTrips.run(sourcePoint, destinationPoint, startTime);
                         /*
