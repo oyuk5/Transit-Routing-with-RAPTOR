@@ -36,7 +36,7 @@ public class TransitData {
         for (StopData stop : stopsData) {
             allStopIds.add(stop.id());
         }
-        System.out.println("All stop IDs loaded: " + allStopIds.size() + " stops found.");
+        System.err.println("All stop IDs loaded: " + allStopIds.size() + " stops found.");
         loadRoutesServingStops();
         footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(stopsData);
 

@@ -30,7 +30,7 @@ public class DBFillTables {
 
 
             if (columnMapping.isEmpty()) {
-                System.out.println("No corresponding columns found for table " + tableName);
+                System.err.println("No corresponding columns found for table " + tableName);
                 return;
             }
             conn.setAutoCommit(false);
@@ -46,7 +46,7 @@ public class DBFillTables {
                 }
                 // Break the line into values and prepare for insertion
                 String[] values = CSVParser.splitLine(line);
-                //System.out.println(Arrays.toString(values));
+                //System.err.println(Arrays.toString(values));
                 setStatementParameters(pstmt, values, columnMapping);
 
                 pstmt.addBatch();

@@ -62,7 +62,7 @@ ORDER BY distance ASC;
             stmt.setDouble(7, radiusMeters);
 
             try (ResultSet rs = stmt.executeQuery()) {
-                System.out.println("query");
+                //System.err.println("query");
                 while (rs.next()) {
                     Coordinates coordinates = new Coordinates(Double.parseDouble(rs.getString("stop_lat")), Double.parseDouble(rs.getString("stop_lon")));
                     Stop stop = new Stop(rs.getString("stop_id"), rs.getString("stop_name"), coordinates);

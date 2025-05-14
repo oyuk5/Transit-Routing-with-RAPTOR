@@ -30,7 +30,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
         int roundForBestLastStop = -1;
 
         if (earliestArrivalTimes.isEmpty()) {
-            System.out.println(
+            System.err.println(
                     "Destination Coordinates (" + endCoordinates + ") is unreachable (no arrival times recorded).");
             return;
         }
@@ -74,7 +74,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
         }
 
         if (bestFinalStopId == null || roundForBestLastStop == -1) {
-            System.out.println("Destination Coordinates (" + endCoordinates
+            System.err.println("Destination Coordinates (" + endCoordinates
                     + ") is unreachable");
         } else {
             LinkedList<JourneySegment> path = reconstructPath(bestFinalStopId, roundForBestLastStop);
@@ -132,10 +132,10 @@ public class DisplayPath extends BaseStructuresForRaptor {
             String lastTransitStopId, int arrivalTimeAtLastStop,
             Coordinates endCoordinates, int finalTotalArrivalTimeSeconds, int finalWalkTimeSeconds) {
 
-        System.out.println("\n--- Optimal Path ---");
+        System.err.println("\n--- Optimal Path ---");
 
         JourneySegment firstStopSegment = path.peekFirst();
-        System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+        System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
                 + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
@@ -143,10 +143,10 @@ public class DisplayPath extends BaseStructuresForRaptor {
 
         for (int i = 1; i < path.size(); i++) {
             JourneySegment seg = path.get(i);
-            System.out.println(seg.toString());
+            System.err.println(seg.toString());
         }
 
-        System.out.println("Walk from stop [" + lastTransitStopId + "] (arrive "
+        System.err.println("Walk from stop [" + lastTransitStopId + "] (arrive "
                 + timeUtils.formatTime(arrivalTimeAtLastStop) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
                 + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
@@ -169,7 +169,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
         int roundForBestLastStop = -1;
 
         if (earliestArrivalTimes.isEmpty()) {
-            System.out.println(
+            System.err.println(
                     "Destination Coordinates (" + endCoordinates + ") is unreachable (no arrival times recorded).");
             return new RouteResult();
         }
@@ -213,7 +213,7 @@ public class DisplayPath extends BaseStructuresForRaptor {
         }
 
         if (bestFinalStopId == null || roundForBestLastStop == -1) {
-            System.out.println("Destination Coordinates (" + endCoordinates
+            System.err.println("Destination Coordinates (" + endCoordinates
                     + ") is unreachable");
         } else {
             LinkedList<JourneySegment> path = reconstructPath(bestFinalStopId, roundForBestLastStop);
@@ -229,12 +229,12 @@ public class DisplayPath extends BaseStructuresForRaptor {
             String lastTransitStopId, int arrivalTimeAtLastStop,
             Coordinates endCoordinates, int finalTotalArrivalTimeSeconds, int finalWalkTimeSeconds) {
 
-        ////System.out.println("\n--- Optimal Path ---");
+        ////System.err.println("\n--- Optimal Path ---");
         RouteResult route = new RouteResult();
         
         JourneySegment firstStopSegment = path.peekFirst();
         ///*
-        System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+        System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
                 + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
@@ -245,13 +245,13 @@ public class DisplayPath extends BaseStructuresForRaptor {
         for (int i = 1; i < path.size(); i++) {
             JourneySegment seg = path.get(i);
             route.addRouteStep(seg.toRouteStep());
-            System.out.println(seg.toString());
+            System.err.println(seg.toString());
         }
         int lastduration =  (finalTotalArrivalTimeSeconds - arrivalTimeAtLastStop)/60;
 
         route.addRouteStep(new RouteStepWalk(endCoordinates, lastduration, timeUtils.toHourMin(arrivalTimeAtLastStop)));
         ///* 
-        System.out.println("Walk from stop [" + lastTransitStopId + "] (arrive "
+        System.err.println("Walk from stop [" + lastTransitStopId + "] (arrive "
                 + timeUtils.formatTime(arrivalTimeAtLastStop) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
                 + String.format("%.5f", endCoordinates.getLongitude()) + ") at "

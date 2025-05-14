@@ -11,7 +11,7 @@ public class GTFSDatabaseCreator extends SQL {
     private void CreateDBs(){
         try (Connection conn = connect()) {
             if (conn != null) {
-                System.out.println("Connection to SQLite has been established.");
+                System.err.println("Connection to SQLite has been established.");
 
                 createGTFSAgencyTable(conn);
                 createGTFSRoutesTable(conn);
