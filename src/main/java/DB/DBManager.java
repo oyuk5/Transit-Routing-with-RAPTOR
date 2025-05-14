@@ -52,7 +52,7 @@ public class DBManager extends SQL {
         stmt.close();
     }
 
-    public void dropAllTables(Connection conn) throws Exception {
+    public void dropDataInAllTables(Connection conn) throws Exception {
         ArrayList<String> tableNames = getTableNames(conn);
         for (String tableName : tableNames) {
             dropTable(conn, tableName);

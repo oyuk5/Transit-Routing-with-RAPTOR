@@ -50,7 +50,7 @@ public class RoutingEngine {
                     String zipFilePath = (String) request.get("load");
                     try {
                         DBManager db = new DBManager();
-                        db.clearDataInAllTables(db.connect());
+                        db.dropDataInAllTables(db.connect());
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
                         findTrips = new FindTrips();
                         sendOk("loaded");
@@ -98,6 +98,7 @@ public class RoutingEngine {
 
             sendError("Bad request");
         }
+        System.exit(0);
     }
 
     private void sendOk(Object value) throws IOException {
@@ -110,16 +111,5 @@ public class RoutingEngine {
         responseWriter.write(Map.of("error", message));
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
-    }
-
-    private static void lastFunctionToDeleteTableValues() throws Exception {
-        DBManager dbManager = new DBManager();
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try {
-                dbManager.clearDataInAllTables(dbManager.connect());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }));
     }
 }
