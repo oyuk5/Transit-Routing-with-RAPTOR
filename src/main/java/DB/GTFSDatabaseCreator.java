@@ -20,7 +20,7 @@ public class GTFSDatabaseCreator extends SQL {
                 createGTFSTripsTable(conn);
                 createGTFSCalendarTable(conn);
                 createteGTFSTransfersTable(conn);
-                createteGTFSShapesTable(conn);
+                //createteGTFSShapesTable(conn);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -44,11 +44,11 @@ public class GTFSDatabaseCreator extends SQL {
         String createRoutesTable = """
             CREATE TABLE IF NOT EXISTS routes (
                 route_id TEXT PRIMARY KEY,
-                agency_id TEXT,
+                agency_id TEXT NOT NULL,
                 route_short_name TEXT NOT NULL,
                 route_long_name TEXT NOT NULL,
                 route_desc TEXT,
-                route_type INTEGER NOT NULL,
+                route_type INTEGER,
                 route_url TEXT,
                 route_color TEXT,
                 route_text_color TEXT,
@@ -94,7 +94,7 @@ public class GTFSDatabaseCreator extends SQL {
                 trip_headsign TEXT NOT NULL,
                 route_id TEXT NOT NULL,
                 service_id TEXT NOT NULL,
-                shape_id TEXT NOT NULL,
+                shape_id TEXT,
                 FOREIGN KEY (route_id) REFERENCES routes(route_id)
             );
         """;
