@@ -43,7 +43,7 @@ public class ZipToDatabase extends SQL {
 
     private void processZipToDB(ZipInputStream zis) throws IOException, SQLException {
         ZipEntry entry;
-        String[] requiredTables = {"agency", "routes", "stops", "stop_times", "trips", "calendar", "shapes"};
+        String[] requiredTables = {"agency", "routes", "stops", "stop_times", "trips", "calendar"};
         DBFillTables dbFillTables = new DBFillTables();
         Connection conn = null;
         
