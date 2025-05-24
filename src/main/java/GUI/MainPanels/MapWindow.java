@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.OverlayLayout;
 import javax.swing.event.MouseInputListener;
@@ -42,6 +43,7 @@ import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.PanMouseInputListenerWithLimits;
 import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
+import models.Coordinates;
 import models.Stop;
 import org.jxmapviewer.viewer.WaypointPainter;
 
@@ -60,7 +62,7 @@ public class MapWindow
     private GeoPosition startPosition = new GeoPosition(54.702905, 25.281095); // Vilnius
     private int startZoom = 7; // Initial zoom level
 
-    public void initGUI(){
+    public void initGUI(boolean isOnline){
         // Setup JXMapViewer
         JXMapViewer mapViewer = new JXMapViewer();
         mapViewer.setLayout(new BorderLayout());
@@ -68,22 +70,53 @@ public class MapWindow
         DatabaseAdapterGUI databaseAdapter = new DatabaseAdapterGUI();
         mediator.setDatabase(databaseAdapter);
 
+        if(isOnline){
+            Coordinates minCoord = null, maxCoord = null;
+            try {
+                minCoord = databaseAdapter.getMinimumCoordinates();
+                maxCoord = databaseAdapter.getMaximumCoordinates();
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(mapViewer,
+                "Error finding minimum and maximum point",
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+            }
+            minPoint = new GeoPosition(minCoord.getLatitude() - 0.05, (minCoord.getLongitude() - 0.05));
+            maxPoint = new GeoPosition(maxCoord.getLatitude() + 0.05, (maxCoord.getLongitude() + 0.05));
+            startPosition = new GeoPosition((minCoord.getLatitude()+maxCoord.getLatitude())/2, (minCoord.getLongitude()+maxCoord.getLongitude())/2);
+        }
+
         mediator.setMapViewer(mapViewer);
         waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
         mapViewer.setOverlayPainter(waypointPainter);
 
-        TileFactoryInfo osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:vilnius128.zip!");
-        //TileFactoryInfo osmInfo = new OSMTileFactoryInfo();
+        TileFactoryInfo osmInfo;
+        if (isOnline) {
+            osmInfo = new OSMTileFactoryInfo();
+        } else {
+            osmInfo = new CustomOfflineFactoryInfo("Vilnius map", "jar:file:vilnius128.zip!");
+        }
+       
+        
         DefaultTileFactory osmFactory = new DefaultTileFactory(osmInfo);
         mapViewer.setTileFactory(osmFactory);
         
-        //MouseInputListener mia = new PanMouseInputListener(mapViewer);
-        MouseInputListener mia = new PanMouseInputListenerWithLimits(mapViewer, minPoint, maxPoint);
+        MouseInputListener mia;
+        if(isOnline){
+            mia = new PanMouseInputListener(mapViewer); 
+        } else {
+            mia = new PanMouseInputListenerWithLimits(mapViewer, minPoint, maxPoint);
+        }
+       
         mapViewer.addMouseListener(mia);
         mapViewer.addMouseMotionListener(mia);
-        //mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithZoom(mapViewer, 3, 8));
-        mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithLimits(mapViewer, 3, 7, minPoint, maxPoint));
+        if(isOnline){
+           mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursor(mapViewer));
+        } else {
+            mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCursorWithLimits(mapViewer, 3, 7, minPoint, maxPoint));
+        }
+        
 
         ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
         mapViewer.addMouseListener(cma);
@@ -101,62 +134,21 @@ public class MapWindow
         frame.setMinimumSize(frame.getSize());
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
-        /* 
-        HashSet<GeoPosition> geoPositions = new HashSet<>();
-        geoPositions.add(minPoint);
-        geoPositions.add(maxPoint);
+        if(isOnline){
+            HashSet<GeoPosition> geoPositions = new HashSet<>();
+            geoPositions.add(minPoint);
+            geoPositions.add(maxPoint);
 
-        mapViewer.zoomToBestFit(geoPositions, 1);
-        
-        startZoom = mapViewer.getZoom();
-        startPosition = mapViewer.getCenterPosition();
-        */
-        mapViewer.setZoom(startZoom);
-        mapViewer.setAddressLocation(startPosition);
-
-        //adrawWaypoints(mediator);
-    }
-
-    private void setBounds(MediatorGUI mediator) {
-        // Set the bounds of the map viewer to the specified coordinates
-        JXMapViewer mapViewer = mediator.getMapViewer();
-        mapViewer.addPropertyChangeListener("centerPosition", evt -> {
-            GeoPosition center = mapViewer.getCenterPosition();
-        
-            double lat = Math.min(Math.max(center.getLatitude(), minPoint.getLatitude()), maxPoint.getLatitude());
-            double lon = Math.min(Math.max(center.getLongitude(), minPoint.getLongitude()), maxPoint.getLongitude());
-        
-            if (lat != center.getLatitude() || lon != center.getLongitude()) {
-                mapViewer.setCenterPosition(new GeoPosition(lat, lon));
-            }
-        });
-    }
-    private void drawWaypoints(MediatorGUI mediator){
-        JXMapViewer mapViewer = mediator.getMapViewer();
-        List<Stop> allStops = null;
-        try {
-            allStops = mediator.getDatabase().getStops();
-        } catch (SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            mapViewer.zoomToBestFit(geoPositions, 1);
+            
+            startZoom = mapViewer.getZoom();
+            startPosition = mapViewer.getCenterPosition();
+        } else {
+            mapViewer.setZoom(startZoom);
+            mapViewer.setAddressLocation(startPosition);
         }
-        List<GeoPosition> geoPositionsList = new ArrayList<>();
-        for (Stop stop : allStops) {
-            geoPositionsList.add(new GeoPosition(stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude()));
-        }
-        Set<Waypoint> waypoints = new HashSet<Waypoint>();
-        for (GeoPosition geoPosition : geoPositionsList) {
-            waypoints.add(new DefaultWaypoint(geoPosition));
-        }
-        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
-        waypointPainter.setWaypoints(waypoints);
 
-        // Create a compound painter that uses both the route-painter and the waypoint-painter
-        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
-        painters.add(waypointPainter);
-
-        CompoundPainter<JXMapViewer> painter = new CompoundPainter<JXMapViewer>(painters);
-        mapViewer.setOverlayPainter(painter);
+        //drawWaypoints(mediator);
     }
 
     public void updateWaypoint(GeoPosition position, boolean isStart) {

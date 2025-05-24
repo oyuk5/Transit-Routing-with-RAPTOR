@@ -106,4 +106,53 @@ public class DatabaseAdapterGUI {
 
         return coordBetween;
     }
+
+    public Coordinates getMinimumCoordinates() throws SQLException{
+         // Implementation for getting stops from the database
+        if(conn == null){
+            throw new RuntimeException("Connection is null");
+        }
+        String sqlRequest = "SELECT MIN(stop_lat) AS stop_lat, MIN(stop_lon)AS stop_lon FROM stops";
+        
+        Coordinates coordinates = null;
+        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        ResultSet rs = stmt.executeQuery();
+
+        
+        if(rs.next()) {
+            double stopLat = rs.getDouble("stop_lat");
+            double stopLon = rs.getDouble("stop_lon");
+            coordinates = new Coordinates(stopLat, stopLon); 
+        } else {
+            System.err.println("Minimum stop not found");
+            throw new RuntimeException("Minimum stop not found");
+        }
+        stmt.close();
+        rs.close();
+        return coordinates;
+    }
+    public Coordinates getMaximumCoordinates() throws SQLException{
+         // Implementation for getting stops from the database
+        if(conn == null){
+            throw new RuntimeException("Connection is null");
+        }
+        String sqlRequest = "SELECT MAX(stop_lat) AS stop_lat, MAX(stop_lon)AS stop_lon FROM stops";
+        
+        Coordinates coordinates = null;
+        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        ResultSet rs = stmt.executeQuery();
+
+        
+        if(rs.next()) {
+            double stopLat = rs.getDouble("stop_lat");
+            double stopLon = rs.getDouble("stop_lon");
+            coordinates = new Coordinates(stopLat, stopLon); 
+        } else {
+            System.err.println("Minimum stop not found");
+            throw new RuntimeException("Minimum stop not found");
+        }
+        stmt.close();
+        rs.close();
+        return coordinates;
+    }
 }

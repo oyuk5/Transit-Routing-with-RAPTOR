@@ -63,10 +63,9 @@ public class StopsActionPanel extends ActionPanel {
         add(Box.createVerticalStrut(20));
 
         DatabaseAdapterGUI databaseAdapter = getMediator().getDatabase();
-        //List<Stop> stops;
-        List<Stop> stops = new ArrayList<>();
+        List<Stop> stops;
         try {
-            //stops = databaseAdapter.getStops();
+            stops = databaseAdapter.getStops();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error connecting to the database: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
             return;

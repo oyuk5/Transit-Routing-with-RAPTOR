@@ -56,24 +56,6 @@ public class RouteActionPanel extends ActionPanel {
     public void initComponents() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         
-        // Add GTFS Import section
-        add(Box.createVerticalStrut(20));
-        
-        JPanel gtfsPanel = new JPanel();
-        gtfsPanel.setLayout(new BoxLayout(gtfsPanel, BoxLayout.Y_AXIS));
-        gtfsPanel.setBorder(BorderFactory.createTitledBorder("GTFS Data Import"));
-        
-        JButton importButton = new JButton("Import GTFS Data");
-        importButton.setAlignmentX(LEFT_ALIGNMENT);
-        importButton.addActionListener(e -> importGTFSData());
-        gtfsPanel.add(importButton);
-        
-        statusLabel = new JLabel("No GTFS data loaded");
-        statusLabel.setAlignmentX(LEFT_ALIGNMENT);
-        gtfsPanel.add(Box.createVerticalStrut(5));
-        gtfsPanel.add(statusLabel);
-        
-        add(gtfsPanel);
         
         // Route Planning section
         add(Box.createVerticalStrut(20));
@@ -133,43 +115,7 @@ public class RouteActionPanel extends ActionPanel {
         add(routePanel);
     }
 
-    private void importGTFSData() {
-        JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Select GTFS Data File");
-        fileChooser.setFileFilter(new FileNameExtensionFilter("ZIP files", "zip"));
-        fileChooser.setCurrentDirectory(new File("."));
-        int result = fileChooser.showOpenDialog(this);
-        if (result == JFileChooser.APPROVE_OPTION) {
-            File selectedFile = fileChooser.getSelectedFile();
-            statusLabel.setText("Importing GTFS data...");
-            
-            // Run the import in a background thread to keep UI responsive
-            new Thread(() -> {
-                try {
-                    DBManager db = new DBManager();
-                    db.clearDataInAllTables(db.connect());
-                    new ZipToDatabase(selectedFile.getAbsolutePath());
-                    SwingUtilities.invokeLater(() -> {
-                        statusLabel.setText("GTFS data imported successfully!");
-                        JOptionPane.showMessageDialog(this,
-                            "GTFS data has been successfully imported.",
-                            "Import Successful",
-                            JOptionPane.INFORMATION_MESSAGE);
-                    });
-                } catch (SQLException ex) {
-                    SwingUtilities.invokeLater(() -> {
-                        statusLabel.setText("Failed to import GTFS data");
-                        showError("Failed to import GTFS data: " + ex.getMessage());
-                    });
-                } catch (Exception e){
-                    SwingUtilities.invokeLater(() -> {
-                        statusLabel.setText("Failed to import GTFS data");
-                        showError("NonSQL error: " + e.getMessage());
-                    });
-                }
-            }).start();
-        }
-    }
+    
 
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
