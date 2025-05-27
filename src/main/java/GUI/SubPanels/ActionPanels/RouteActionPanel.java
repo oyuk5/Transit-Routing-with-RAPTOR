@@ -1,21 +1,10 @@
 package GUI.SubPanels.ActionPanels;
 
 import javax.swing.*;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.GridLayout;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.io.File;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-
-import javax.swing.event.MouseInputListener;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
@@ -26,19 +15,15 @@ import org.jxmapviewer.viewer.WaypointPainter;
 import org.jxmapviewer.painter.Painter;
 
 
-import models.Coordinates;
-import models.RouteResult;
-import models.RouteStep;
-import models.RouteStepRide;
-import DB.DBManager;
-import DB.ZipToDatabase;
+import Models.Coordinates;
+import Models.Route.RouteResult;
+import Models.Route.RouteStep;
+import Models.Route.RouteStepRide;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.RoutePainter;
-import Trips.FindTrips;
-
-import javax.smartcardio.Card;
+import RoutingAlgorithm.RaptorBuild;
 
 public class RouteActionPanel extends ActionPanel {
     private JLabel statusLabel;
@@ -120,7 +105,7 @@ public class RouteActionPanel extends ActionPanel {
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         try {
-            FindTrips finder = new FindTrips();
+            RaptorBuild finder = new RaptorBuild();
             RouteResult result = finder.run(start, end, departureTime);
             drawRoute(start, result);
         } catch (Exception e) {

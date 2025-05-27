@@ -31,7 +31,7 @@
 
 **C Example Routing Engine source files 12**
 C.1 **pom.xml**....................................... 12
-C.2 **src/main/java/RoutingEngine.java**...................... 13
+C.2 **src/main/java/RoutingAlgorithm.java**...................... 13
 
 ## 1 Transitor
 
@@ -96,7 +96,7 @@ the program. Required elements of the repository:
 - README.md— repository overview, including a brief description of the software and of
     the layout of its files and folders.
 - pom.xml— control file for the Maven Java build tool.
-- src/main/java/RoutingEngine.java— entry point to the routing engine, including a
+- src/main/java/RoutingAlgorithm.java— entry point to the routing engine, including a
     staticmainfunction. See below for specification of how the routing engine will be started
     and queried.
 - src/test/java/— unit tests
@@ -317,7 +317,7 @@ effectively.
 
 #### Understanding GTFS
 
-GTFS consists of a series of text files (.txt) zipped into a single archive. Each file models a
+GTFS consists of a series of text files (.txt) zipped into a single archive. Each file Models a
 particular aspect of the transit system:
 
 - **agency.txt** : Details about the transit agency, including name, URL, and time zone.
@@ -325,7 +325,7 @@ particular aspect of the transit system:
     or drop off passengers.
 - **routes.txt** : Descriptions of routes in terms of long and short names, route type (bus,
     tram, etc.), and route ID linking to other files.
-- **trips.txt** : Trips for each route, including trip IDs and headsigns, linked to schedules and
+- **trips.txt** : RoutingAlgorithm for each route, including trip IDs and headsigns, linked to schedules and
     sequences of stops.
 - **stop_times.txt** : Times that a vehicle arrives at and departs from individual stops for
     each trip.
@@ -453,7 +453,7 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.
 <properties>
 <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 <maven.compiler.release>23</maven.compiler.release>
-<exec.mainClass>RoutingEngine</exec.mainClass>
+<exec.mainClass>RoutingAlgorithm</exec.mainClass>
 </properties>
 ```
 ```
@@ -498,7 +498,7 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.
 </build>
 </project>
 
-### C.2 src/main/java/RoutingEngine.java
+### C.2 src/main/java/RoutingAlgorithm.java
 
 import java.io.EOFException;
 import java.io.IOException;
@@ -510,7 +510,7 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
-public class RoutingEngine {
+public class RoutingAlgorithm {
 
 
 private JSONReader requestReader =
@@ -519,7 +519,7 @@ private JSONWriter<OutputStreamWriter> responseWriter =
 new JSONWriter<>(new OutputStreamWriter(System.out));
 
 public static void main(String[] args) throws IOException {
-new RoutingEngine().run();
+new RoutingAlgorithm().run();
 }
 
 public void run() throws IOException {

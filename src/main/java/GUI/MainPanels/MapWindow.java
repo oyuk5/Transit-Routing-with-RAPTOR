@@ -1,39 +1,22 @@
 package GUI.MainPanels;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.util.HashSet;
-import java.util.Set;
-import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.OverlayLayout;
 import javax.swing.event.MouseInputListener;
-import javax.swing.JButton;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
-import org.jxmapviewer.painter.CompoundPainter;
-import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.DefaultTileFactory;
 import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactoryInfo;
-import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.SubPanels.ControlPanel;
@@ -43,9 +26,7 @@ import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.PanMouseInputListenerWithLimits;
 import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
-import models.Coordinates;
-import models.Stop;
-import org.jxmapviewer.viewer.WaypointPainter;
+import Models.Coordinates;
 
 public class MapWindow
 {

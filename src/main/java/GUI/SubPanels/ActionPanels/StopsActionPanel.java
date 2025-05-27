@@ -1,19 +1,10 @@
 package GUI.SubPanels.ActionPanels;
 
-import javax.swing.BoxLayout;
-import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.GridLayout;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
@@ -22,12 +13,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.MouseInputListener;
 import javax.swing.text.JTextComponent;
 
 import org.jxmapviewer.JXMapViewer;
@@ -40,11 +25,9 @@ import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
-import models.Stop;
+import Models.Stop;
 
-import javax.smartcardio.Card;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 
 public class StopsActionPanel extends ActionPanel {
 

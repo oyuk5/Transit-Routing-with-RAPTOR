@@ -7,7 +7,7 @@ import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.viewer.GeoPosition;
 
 import GUI.MainPanels.MapWindow;
-import models.Coordinates;
+import Models.Coordinates;
 
 public class ClickMapAdapter extends MouseAdapter {
     private JXMapViewer mapViewer;

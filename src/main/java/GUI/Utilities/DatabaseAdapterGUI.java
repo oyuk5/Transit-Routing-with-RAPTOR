@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import DB.DBManager;
-import models.Coordinates;
-import models.Stop;
+import Models.Coordinates;
+import Models.Stop;
 
 public class DatabaseAdapterGUI {
     

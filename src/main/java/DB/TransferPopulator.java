@@ -1,4 +1,9 @@
 package DB;
+import RoutingAlgorithm.Utils.Distance.DistanceCalculator;
+import RoutingAlgorithm.Utils.Distance.MetersCalculator;
+import RoutingAlgorithm.Utils.Walk.Walk;
+import RoutingAlgorithm.Utils.Walk.WalkingMeters;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;

@@ -11,12 +11,12 @@ import com.leastfixedpoint.json.JSONWriter;
 
 import DB.DBManager;
 import DB.ZipToDatabase;
-import Trips.FindTrips;
-import models.Coordinates;
-import models.RouteResult;
+import RoutingAlgorithm.RaptorBuild;
+import Models.Coordinates;
+import Models.Route.RouteResult;
 
 public class RoutingEngine {
-    private FindTrips findTrips=null;
+    private RaptorBuild findTrips=null;
     private JSONReader requestReader =
         new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter =
@@ -52,7 +52,7 @@ public class RoutingEngine {
                         DBManager db = new DBManager();
                         db.clearDataInAllTables(db.connect());
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
-                        findTrips = new FindTrips();
+                        findTrips = new RaptorBuild();
                         sendOk("loaded");
                     } catch (Exception e) {
                         sendError("Failed to load zip file: " + e.getMessage());

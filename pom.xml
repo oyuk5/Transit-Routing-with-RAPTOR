@@ -13,7 +13,7 @@
     <maven.compiler.target>22</maven.compiler.target>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>22</maven.compiler.release>
-    <exec.mainClass>RoutingEngine</exec.mainClass>
+    <exec.mainClass>RoutingAlgorithm</exec.mainClass>
       <geotools.version>34-SNAPSHOT</geotools.version>
   </properties>
 

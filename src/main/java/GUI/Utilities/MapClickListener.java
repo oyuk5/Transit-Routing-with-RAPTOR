@@ -1,6 +1,6 @@
 package GUI.Utilities;
 
-import models.Coordinates;
+import Models.Coordinates;
 
 public interface MapClickListener {
     public void recieveCoordinates(Coordinates coordinates);
