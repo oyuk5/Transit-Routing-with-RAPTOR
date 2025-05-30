@@ -154,6 +154,24 @@ public class Display extends BaseStructures {
                 + timeUtils.formatTime(finalTotalArrivalTimeSeconds));
     }
 
+    public RouteResult pathForWalking(
+        ArrayList<Stop> destinationStops,
+        Coordinates startCoordinates,
+        int startTimeSeconds,
+        Coordinates endCoordinates,
+        int finalWalkTimeSeconds) {
+            ///*
+            System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+                + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
+                + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
+                + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
+                + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
+                + timeUtils.formatTime(finalWalkTimeSeconds));;
+            ///*
+            RouteResult route = new RouteResult();
+            route.addRouteStep(new RouteStepWalk(endCoordinates, finalWalkTimeSeconds, timeUtils.toHourMin(startTimeSeconds)));
+        return route;
+    }
 
     public RouteResult pathForCoordinateFinish(
             ArrayList<Stop> destinationStops,
@@ -240,7 +258,7 @@ public class Display extends BaseStructures {
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
                 + timeUtils.formatTime(firstStopSegment.arrivalTime));
-        //*/
+        ///*
         int firstduration =  (firstStopSegment.arrivalTime - startTimeSeconds)/60;
         route.addRouteStep(new RouteStepWalk(firstStopSegment.arrivalStopIdCurrentSegment, firstduration, timeUtils.toHourMin(startTimeSeconds)));
         for (int i = 1; i < path.size(); i++) {

@@ -84,4 +84,12 @@ ORDER BY distance ASC;
         double time = walk.getTime();
         return time;
     }
+
+    public double CalculateWalkToEnd(double lats, double lons, double late, double lone){
+        DistanceCalculator distanceCalculator = new MetersCalculator(lats, lons, late, lone);
+        double distance = distanceCalculator.getDistance();
+        Walk walk = new WalkingMeters(distance);
+        double time = walk.getTime();
+        return time;
+    }
 }
