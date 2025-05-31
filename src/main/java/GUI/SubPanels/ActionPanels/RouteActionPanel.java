@@ -27,9 +27,15 @@ import RoutingAlgorithm.RaptorBuild;
 
 public class RouteActionPanel extends ActionPanel {
     private JLabel statusLabel;
+    private RaptorBuild finder;
 
     public RouteActionPanel(MediatorGUI mediator) {
         super(mediator);
+        try {
+            finder = new RaptorBuild();
+        } catch (Exception e) {
+            showError("Failed to initialize route finder: " + e.getMessage());
+        }
     }
 
     @Override
@@ -105,7 +111,7 @@ public class RouteActionPanel extends ActionPanel {
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         try {
-            RaptorBuild finder = new RaptorBuild();
+           
             RouteResult result = finder.run(start, end, departureTime);
             drawRoute(start, result);
         } catch (Exception e) {

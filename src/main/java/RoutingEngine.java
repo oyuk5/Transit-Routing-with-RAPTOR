@@ -10,13 +10,13 @@ import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter; 
 
 import DB.DBManager;
-import DB.ZipToDatabase;
-import RoutingAlgorithm.RaptorBuild;
+import DB.ProcessZip.ZipToDatabase;
 import Models.Coordinates;
 import Models.Route.RouteResult;
+import RoutingAlgorithm.RaptorBuild;
 
 public class RoutingEngine {
-    private RaptorBuild findTrips=null;
+    private RaptorBuild raptorBuild;
     private JSONReader requestReader =
         new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter =
@@ -50,9 +50,9 @@ public class RoutingEngine {
                     String zipFilePath = (String) request.get("load");
                     try {
                         DBManager db = new DBManager();
-                        db.clearDataInAllTables(db.connect());
+                        db.clearDataInAllTables();
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
-                        findTrips = new RaptorBuild();
+                        raptorBuild = new RaptorBuild();
                         sendOk("loaded");
                     } catch (Exception e) {
                         sendError("Failed to load zip file: " + e.getMessage());
@@ -77,7 +77,7 @@ public class RoutingEngine {
                         //Run algorithm
                         //RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint, startTime);
                         
-                        RouteResult routeResult = findTrips.run(sourcePoint, destinationPoint, startTime);
+                        RouteResult routeResult = raptorBuild.run(sourcePoint, destinationPoint, startTime);
                         /*
                         //Example of a route result for testing purposes 
                         RouteResult routeResult = new RouteResult();
@@ -112,14 +112,4 @@ public class RoutingEngine {
         responseWriter.getWriter().flush();
     }
 
-    private static void lastFunctionToDeleteTableValues() throws Exception {
-        DBManager dbManager = new DBManager();
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try {
-                dbManager.clearDataInAllTables(dbManager.connect());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }));
-    }
 }

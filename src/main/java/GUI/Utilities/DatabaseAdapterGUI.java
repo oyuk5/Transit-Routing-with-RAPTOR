@@ -1,27 +1,21 @@
 package GUI.Utilities;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import DB.DBManager;
+import DB.SQL;
 import Models.Coordinates;
 import Models.Stop;
 
 public class DatabaseAdapterGUI {
     
-    private Connection conn;
+    private SQL sql;
 
     public DatabaseAdapterGUI() {
-        
-        try {
-            conn = new DBManager().connect();
-        } catch (Exception e){
-            throw new RuntimeException(e);
-        }
+        this.sql = new SQL();
     }
     
     
@@ -29,14 +23,9 @@ public class DatabaseAdapterGUI {
 
     public List<Stop> getStops() throws SQLException{
         // Implementation for getting stops from the database
-        if(conn == null){
-            throw new RuntimeException("Connection is null");
-        }
         String sqlRequest = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
-        
-
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
-        ResultSet rs = stmt.executeQuery();
+    
+        ResultSet rs = sql.getPreparedResultSet(sqlRequest);
 
         List<Stop> stopList = new ArrayList<>();
         while(rs.next()) {
@@ -49,7 +38,6 @@ public class DatabaseAdapterGUI {
             Stop stop = new Stop(stopId, stopName, coordinates);
             stopList.add(stop);
         }
-        stmt.close();
         rs.close();
 
 
@@ -57,9 +45,6 @@ public class DatabaseAdapterGUI {
     }
 
     public List<Coordinates> getCoordinatesOnRoute(String tripId, Coordinates start, Coordinates finish){
-        if(conn == null){
-            throw new RuntimeException("Connection is null");
-        }
         String sqlRequest = """
                 SELECT s.shape_pt_lat, s.shape_pt_lon FROM trips t
                 JOIN shapes s ON s.shape_id = t.shape_id
@@ -81,7 +66,7 @@ public class DatabaseAdapterGUI {
         double finish_lat = finish.getLatitude();
         double finish_lon = finish.getLongitude();
         
-        try(PreparedStatement stmt = conn.prepareStatement(sqlRequest)) {
+        try(PreparedStatement stmt = sql.getPreparedSQL(sqlRequest)) {
             stmt.setString(1, tripId);
             stmt.setString(2, tripId);
             stmt.setDouble(3, start_lat);
@@ -109,16 +94,11 @@ public class DatabaseAdapterGUI {
 
     public Coordinates getMinimumCoordinates() throws SQLException{
          // Implementation for getting stops from the database
-        if(conn == null){
-            throw new RuntimeException("Connection is null");
-        }
         String sqlRequest = "SELECT MIN(stop_lat) AS stop_lat, MIN(stop_lon)AS stop_lon FROM stops";
         
         Coordinates coordinates = null;
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
-        ResultSet rs = stmt.executeQuery();
+        ResultSet rs = sql.getPreparedResultSet(sqlRequest);
 
-        
         if(rs.next()) {
             double stopLat = rs.getDouble("stop_lat");
             double stopLon = rs.getDouble("stop_lon");
@@ -127,21 +107,15 @@ public class DatabaseAdapterGUI {
             System.err.println("Minimum stop not found");
             throw new RuntimeException("Minimum stop not found");
         }
-        stmt.close();
         rs.close();
         return coordinates;
     }
     public Coordinates getMaximumCoordinates() throws SQLException{
          // Implementation for getting stops from the database
-        if(conn == null){
-            throw new RuntimeException("Connection is null");
-        }
         String sqlRequest = "SELECT MAX(stop_lat) AS stop_lat, MAX(stop_lon)AS stop_lon FROM stops";
         
         Coordinates coordinates = null;
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
-        ResultSet rs = stmt.executeQuery();
-
+        ResultSet rs = sql.getPreparedResultSet(sqlRequest);
         
         if(rs.next()) {
             double stopLat = rs.getDouble("stop_lat");
@@ -151,7 +125,6 @@ public class DatabaseAdapterGUI {
             System.err.println("Minimum stop not found");
             throw new RuntimeException("Minimum stop not found");
         }
-        stmt.close();
         rs.close();
         return coordinates;
     }

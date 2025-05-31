@@ -1,9 +1,6 @@
 package RoutingAlgorithm.DataModels;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -12,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import DB.SQL;
 import RoutingAlgorithm.DataModels.Records.StopData;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Transfer;
@@ -25,11 +23,13 @@ public class TransitData {
     public Map<String, List<Trip>> routeToTripsMap;
     public Map<String, Set<Transfer>> footpathGraph;
     private TimeUtils timeUtils = new TimeUtils();
-    private Connection conn;
+
     private FootpathTransfersGenerator footpathTransfersGenerator;
 
-    public TransitData(Connection conn) {
-        this.conn = conn;
+    private SQL sql;
+
+    public TransitData() {
+        this.sql = new SQL();
         this.routesServingStops = new HashMap<>();
         this.allStopIds = new HashSet<>();
         this.tripsMapById = new HashMap<>();
@@ -52,9 +52,8 @@ public class TransitData {
 
     private List<StopData> loadStopsData() {
         List<StopData> stops = new ArrayList<>();
-        String sql = "SELECT stop_id, stop_lat, stop_lon FROM stops";
-        try (PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
+        String querry = "SELECT stop_id, stop_lat, stop_lon FROM stops";
+        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 stops.add(new StopData(
                     rs.getString("stop_id"),
@@ -62,16 +61,16 @@ public class TransitData {
                     rs.getDouble("stop_lon")
                 ));
             }
-        } catch (SQLException e) {
-            System.err.println(e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Error loading stops data: " + e.getMessage());
         }
         return stops;
     }
 
     private void loadRoutesServingStops() {
-        String sql = "SELECT DISTINCT t.route_id, st.stop_id " +
+        String querry = "SELECT DISTINCT t.route_id, st.stop_id " +
                 "FROM stop_times st JOIN trips t ON st.trip_id = t.trip_id ";
-        try (var stmt = conn.createStatement(); var rs = stmt.executeQuery(sql)) {
+        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 String routeId = rs.getString("route_id");
                 String stopId = rs.getString("stop_id");
@@ -84,10 +83,9 @@ public class TransitData {
 
     private Map<String, List<StopTime>> loadStopTimesGroupedByTrip()  {
         Map<String, List<StopTime>> stopTimesByTrip = new HashMap<>();
-        String sql = "SELECT trip_id, arrival_time, departure_time, stop_id, stop_sequence " +
+        String querry = "SELECT trip_id, arrival_time, departure_time, stop_id, stop_sequence " +
                 "FROM stop_times ORDER BY trip_id, stop_sequence";
-        try (PreparedStatement pstmt = conn.prepareStatement(sql);
-                ResultSet rs = pstmt.executeQuery()) {
+        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 String tripId = rs.getString("trip_id");
                 stopTimesByTrip.computeIfAbsent(tripId, k -> new LinkedList<>())
@@ -98,7 +96,7 @@ public class TransitData {
                                 rs.getInt("stop_sequence")));
             }
         }
-        catch (SQLException e) {
+        catch (Exception e) {
             System.err.println("Error loading stop times: " + e.getMessage());
         }
         return stopTimesByTrip;
@@ -106,14 +104,13 @@ public class TransitData {
 
     private Map<String, String> loadTripToRouteMapping() {
         Map<String, String> tripRouteMap = new HashMap<>();
-        String sql = "SELECT trip_id, route_id FROM trips";
-        try (PreparedStatement pstmt = conn.prepareStatement(sql);
-             ResultSet rs = pstmt.executeQuery()) {
+        String querry = "SELECT trip_id, route_id FROM trips";
+        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 tripRouteMap.put(rs.getString("trip_id"), rs.getString("route_id"));
             }
         }
-        catch (SQLException e) {
+        catch (Exception e) {
             System.err.println("Error loading trip to route mapping: " + e.getMessage());
         }
         return tripRouteMap;

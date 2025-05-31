@@ -1,27 +1,23 @@
 package RoutingAlgorithm;
 
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import DB.DBManager;
-import RoutingAlgorithm.DisplayPath.Display;
-import RoutingAlgorithm.Raptor.RaptorAlgorithm;
-import RoutingAlgorithm.Raptor.BaseStructures;
-import RoutingAlgorithm.Utils.FindStop;
-import RoutingAlgorithm.Utils.Time.TimeUtils;
-import RoutingAlgorithm.DataModels.TransitData;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Stop;
+import RoutingAlgorithm.DataModels.TransitData;
+import RoutingAlgorithm.DisplayPath.Display;
+import RoutingAlgorithm.Raptor.BaseStructures;
+import RoutingAlgorithm.Raptor.RaptorAlgorithm;
+import RoutingAlgorithm.Utils.FindStop;
+import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class RaptorBuild {
-    private final DBManager dbManager = new DBManager();
     private final TimeUtils timeUtils = new TimeUtils();
-    private  TransitData transitData;
+    private final TransitData transitData;
     public RaptorBuild() throws Exception {
-        Connection conn = dbManager.connect();
-        this.transitData = new TransitData(conn);
+        this.transitData = new TransitData();
     }
 
 

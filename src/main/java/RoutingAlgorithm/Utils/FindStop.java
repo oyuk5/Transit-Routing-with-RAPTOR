@@ -1,33 +1,31 @@
 package RoutingAlgorithm.Utils;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
 import DB.DBManager;
+import DB.SQL;
+import Models.Coordinates;
+import Models.Stop;
 import RoutingAlgorithm.Utils.Distance.DistanceCalculator;
 import RoutingAlgorithm.Utils.Distance.MetersCalculator;
 import RoutingAlgorithm.Utils.Walk.Walk;
 import RoutingAlgorithm.Utils.Walk.WalkingMeters;
-import Models.Coordinates;
-import Models.Stop;
 
 public class FindStop {
     private DBManager dbManager = new DBManager();
+    private SQL sql = new SQL();
+    public FindStop() {
+        this.sql = new SQL();
+    }
 
 
     public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) throws Exception {
         ArrayList<Stop> stops = new ArrayList<>();
-        Connection conn;
-        try {
-            conn = dbManager.connect();
-        } catch (Exception e){
-            throw new RuntimeException(e);
-        }
 
-        String sql = """
+        String querry = """
                 SELECT *,
        (6371000 * 2 *\s
         ASIN(SQRT(
@@ -48,11 +46,7 @@ ORDER BY distance ASC;
 
                     """;
 
-
-
-
-
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
             stmt.setDouble(1, lat);
             stmt.setDouble(2, lat);
             stmt.setDouble(3, lon);
