@@ -42,7 +42,7 @@ public class DatabaseAdapterGUI {
         while(rs.next()) {
             String stopId = rs.getString("stop_id");
             String stopName = rs.getString("stop_name");
-            stopName = stopName.substring(1, stopName.length() - 1); // Remove quotes
+            //stopName = stopName.substring(1, stopName.length() - 1); // Remove quotes
             double stopLat = rs.getDouble("stop_lat");
             double stopLon = rs.getDouble("stop_lon");
             Coordinates coordinates = new Coordinates(stopLat, stopLon);

@@ -18,7 +18,7 @@ public class Analysis {
     private static RandomPointStrategy strategy;
 
 
-    private void load(){
+    private static void load(){
         try {
             ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
             algorithm = new RaptorBuild();
@@ -31,7 +31,7 @@ public class Analysis {
     
     public static void main(String[] args) {
         
-        //load();
+        load();
         try {
             algorithm = new RaptorBuild();
         } catch (Exception e) {
