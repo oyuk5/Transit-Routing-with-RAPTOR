@@ -48,10 +48,10 @@ public class RaptorBuild {
             raptor.run(startStopTimes, departureTime);
             BaseStructures baseStructures = new BaseStructures();
             int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
-            return displayPath.pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
+            return displayPath.getCoordinatePath().pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
         }
         else {
-            return displayPath.pathForWalking(destinationStops, source, timeUtils.timeToSeconds(departureTime), target, fullWalkTimeSec);
+            return displayPath.pathForWalking(source, timeUtils.timeToSeconds(departureTime), target, fullWalkTimeSec);
         }
         
     }

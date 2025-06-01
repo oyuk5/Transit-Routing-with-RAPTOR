@@ -4,17 +4,11 @@ import java.sql.Connection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 
 import Models.Stop;
 import RoutingAlgorithm.DataModels.JourneySegment;
-import RoutingAlgorithm.DataModels.Records.StopTime;
-import RoutingAlgorithm.DataModels.Records.Transfer;
-import RoutingAlgorithm.DataModels.Records.Trip;
 import RoutingAlgorithm.DataModels.TransitData;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
@@ -24,12 +18,14 @@ public class RaptorAlgorithm extends BaseStructures {
     private TimeUtils timeUtils = new TimeUtils();
     private RaptorHeleperMethods raptorHelperMethods;
     private TransitData transitData;
-    private int startTimeSeconds = 0; 
+    private int startTimeSeconds = 0;
+    private TransfersHandler transfersHandler;
 
     public RaptorAlgorithm( TransitData transitData) {
         this.connection = connection;
         this.transitData = transitData;
         this.raptorHelperMethods = new RaptorHeleperMethods(transitData);
+        this.transfersHandler = new TransfersHandler(transitData);
     }
 
     public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {
@@ -67,21 +63,22 @@ public class RaptorAlgorithm extends BaseStructures {
                 String routeId = entry.getKey();
                 // Pass the stops ON THIS ROUTE that were marked in k-1
                 Set<String> markedStopsOnThisRoute = entry.getValue();
-                processRoute(k, routeId, markedStopsOnThisRoute);
+                Processing processing = new Processing(transitData, startTimeSeconds);
+                processing.processRoute(k, routeId, markedStopsOnThisRoute);
             }
             System.out.println("Finished processing trips for round " + k + ". Stops updated by trips: "
                     + markedStops.getOrDefault(k, Collections.emptySet()).size());
 
             // Step 3: Apply transfers (consider stops from k-1 and newly marked in k)
             System.out.println("Applying transfers for round " + k + "...");
-            applyTransfers(k);
+            transfersHandler.applyTransfers(k);
             System.out.println("Finished applying transfers for round " + k + ".");
 
             // Check for improvement
             improvedInLastRound = raptorHelperMethods.wereAnyTimesImproved(k);
             if (!improvedInLastRound) {
                 System.out.println("No arrival times improved in round " + k + ". Stopping algorithm.");
-            }         
+            }
         }
     }
 
@@ -112,128 +109,5 @@ public class RaptorAlgorithm extends BaseStructures {
         }
         predecessors.put(0, initialPredecessors);
         markedStops.put(0, initialMarkedStops);
-    }
-
-    private void processRoute(int k, String routeId, Set<String> markedStopsOnRoute) {
-    List<Trip> tripsOnRoute = transitData.routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
-    if (tripsOnRoute.isEmpty()) {
-        return;
-    }
-
-    for (Trip trip : tripsOnRoute) {
-        String currentBoardingStopId = null;
-        int timeAtBoardingStopBeforeBoarding = INFINITY;
-        int actualVehicleDepartureTimeFromBoardingStop = INFINITY;
-
-        for (StopTime stopTime : trip.stopTimes()) {
-            String stopId = stopTime.stopId();
-            int arrivalTimeAtStopByTrip = stopTime.arrivalTime();
-            int departureTimeFromStopByTrip = stopTime.departureTime();
-
-            // Skip invalid stop times where arrival is after departure
-            if (arrivalTimeAtStopByTrip > departureTimeFromStopByTrip) {
-                continue;
-            }
-
-            // Check if we can board at this stop
-            if (currentBoardingStopId == null && markedStopsOnRoute.contains(stopId)) {
-                int arrivalAtBoardingCandidateOnPreviousRound = earliestArrivalTimes
-                        .getOrDefault(k - 1, Collections.emptyMap())
-                        .getOrDefault(stopId, INFINITY);
-
-                // Ensure proper time progression and valid boarding
-                if (arrivalAtBoardingCandidateOnPreviousRound <= departureTimeFromStopByTrip
-                        && departureTimeFromStopByTrip >= startTimeSeconds
-                        && arrivalAtBoardingCandidateOnPreviousRound != INFINITY) {
-                    
-                    currentBoardingStopId = stopId;
-                    timeAtBoardingStopBeforeBoarding = arrivalAtBoardingCandidateOnPreviousRound;
-                    actualVehicleDepartureTimeFromBoardingStop = departureTimeFromStopByTrip;
-                }
-            }
-
-            // If we're on board, check if we can improve arrival times
-            if (currentBoardingStopId != null) {
-                // Ensure arrival time is after departure time from boarding stop
-                if (arrivalTimeAtStopByTrip < actualVehicleDepartureTimeFromBoardingStop) {
-                    continue;
-                }
-
-                int currentBestArrivalTimeAtPhysicalStop_K = earliestArrivalTimes
-                        .getOrDefault(k, Collections.emptyMap())
-                        .getOrDefault(stopId, INFINITY);
-
-                // Only update if this trip provides a better arrival time
-                if (arrivalTimeAtStopByTrip < currentBestArrivalTimeAtPhysicalStop_K) {
-                    if (arrivalTimeAtStopByTrip >= actualVehicleDepartureTimeFromBoardingStop &&
-                        arrivalTimeAtStopByTrip >= startTimeSeconds) {
-                        
-                        earliestArrivalTimes.get(k).put(stopId, arrivalTimeAtStopByTrip);
-                        markedStops.computeIfAbsent(k, key -> new HashSet<>()).add(stopId);
-
-                        JourneySegment pred = new JourneySegment(
-                                currentBoardingStopId,
-                                stopId,
-                                trip.routeId(),
-                                false,
-                                arrivalTimeAtStopByTrip,
-                                actualVehicleDepartureTimeFromBoardingStop);
-                        
-                        predecessors.computeIfAbsent(k, key -> new HashMap<>()).put(stopId, pred);
-                    }
-                }
-            }
-        }
-    }
-}
-
-    private void applyTransfers(int k) {
-        Set<String> initialTransferCandidates = new HashSet<>(markedStops.getOrDefault(k - 1, Collections.emptySet()));
-        initialTransferCandidates.addAll(markedStops.getOrDefault(k, Collections.emptySet())); // Stops marked by
-                                                                                               // processRoute
-
-        if (initialTransferCandidates.isEmpty()) {
-            return;
-        }
-        Queue<String> stopsToCheck = new LinkedList<>(initialTransferCandidates);
-        Set<String> processedInThisTransferPhase = new HashSet<>(initialTransferCandidates);
-
-        while (!stopsToCheck.isEmpty()) {
-            String fromStopId = stopsToCheck.poll();
-
-            // Get the current best arrival time at the stop
-            int arrivalAtFromStop = earliestArrivalTimes.get(k).getOrDefault(fromStopId, INFINITY);
-            if (arrivalAtFromStop == INFINITY) {
-                continue;
-            }
-            Set<Transfer> possibleTransfers = transitData.footpathGraph.getOrDefault(fromStopId,
-                    Collections.emptySet());
-            // Query possible transfers from this stop
-            for (Transfer transfer : possibleTransfers) {
-
-                String toStopId = transfer.toStopId();
-                int transferTime = transfer.transferTime();
-
-                int arrivalAtToStopViaTransfer = arrivalAtFromStop + transferTime;
-
-                // Get current best known arrival time at stop in round k
-                int currentBestArrivalAtToStop = earliestArrivalTimes.get(k).getOrDefault(toStopId, INFINITY);
-
-                // Check if this transfer provides a better time
-                if (arrivalAtToStopViaTransfer < currentBestArrivalAtToStop) {
-                    earliestArrivalTimes.get(k).put(toStopId, arrivalAtToStopViaTransfer);
-                    predecessors.get(k).put(toStopId,
-                            new JourneySegment(fromStopId, toStopId, null, true, arrivalAtToStopViaTransfer,
-                                    arrivalAtFromStop));
-                    markedStops.computeIfAbsent(k, key -> new HashSet<>()).add(toStopId);
-
-                    if (processedInThisTransferPhase.add(toStopId)) {
-                        stopsToCheck.offer(toStopId);
-                    }
-
-                }
-
-            }
-        }
     }
 }
