@@ -8,19 +8,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import DB.DBManager;
+import DB.SQL;
 import Models.Coordinates;
 import Models.Stop;
 
 public class AnalysisDatabaseAdapter {
-    private Connection conn;
+    private SQL sql;
 
     public AnalysisDatabaseAdapter() {
         
-        try {
-            conn = new DBManager().connect();
-        } catch (Exception e){
-            throw new RuntimeException(e);
-        }
+        this.sql = new SQL();
     }
     
     
@@ -28,13 +25,10 @@ public class AnalysisDatabaseAdapter {
 
     public List<Stop> getStops() throws SQLException{
         // Implementation for getting stops from the database
-        if(conn == null){
-            throw new RuntimeException("Connection is null");
-        }
         String sqlRequest = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
         
 
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        PreparedStatement stmt = sql.getPreparedSQL(sqlRequest);
         ResultSet rs = stmt.executeQuery();
 
         List<Stop> stopList = new ArrayList<>();
@@ -58,13 +52,10 @@ public class AnalysisDatabaseAdapter {
     
     public Coordinates getMinimumCoordinates() throws SQLException{
          // Implementation for getting stops from the database
-        if(conn == null){
-            throw new SQLException("Connection is null");
-        }
         String sqlRequest = "SELECT MIN(stop_lat) AS stop_lat, MIN(stop_lon)AS stop_lon FROM stops";
         
         Coordinates coordinates = null;
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        PreparedStatement stmt = sql.getPreparedSQL(sqlRequest);
         ResultSet rs = stmt.executeQuery();
 
         
@@ -82,13 +73,10 @@ public class AnalysisDatabaseAdapter {
     }
     public Coordinates getMaximumCoordinates() throws SQLException{
          // Implementation for getting stops from the database
-        if(conn == null){
-            throw new SQLException("Connection is null");
-        }
         String sqlRequest = "SELECT MAX(stop_lat) AS stop_lat, MAX(stop_lon)AS stop_lon FROM stops";
         
         Coordinates coordinates = null;
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        PreparedStatement stmt = sql.getPreparedSQL(sqlRequest);
         ResultSet rs = stmt.executeQuery();
 
         
@@ -107,9 +95,6 @@ public class AnalysisDatabaseAdapter {
 
     public String findStopID(Coordinates coord, String tripId) throws SQLException{
          // Implementation for getting stops from the database
-        if(conn == null){
-            throw new SQLException("Connection is null");
-        }
         String sqlRequest =
             """
             SELECT stop_id 
@@ -123,7 +108,7 @@ public class AnalysisDatabaseAdapter {
             """;
         double lat = coord.getLatitude();
         double lon = coord.getLongitude();
-        PreparedStatement stmt = conn.prepareStatement(sqlRequest);
+        PreparedStatement stmt = sql.getPreparedSQL(sqlRequest);
 
         stmt.setDouble(1, lat);
         stmt.setDouble(2, lon);

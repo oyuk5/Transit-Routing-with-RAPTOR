@@ -23,7 +23,7 @@ public class RaptorBuild {
 
     public RouteResult run(Coordinates source, Coordinates target, String departureTime) throws Exception{
 
-
+        departureTime += ":00";
         FindStop findStop = new FindStop();
 
         boolean justWalk = true;
@@ -34,7 +34,6 @@ public class RaptorBuild {
         startStops = findStop.CalculateAroundStops(source.getLatitude(), source.getLongitude(), 5000);
         destinationStops = findStop.CalculateAroundStops(target.getLatitude(), target.getLongitude(), 5000);
 
-        departureTime += ":00";
         HashMap<Stop, Integer> startStopTimes = new HashMap<>();
         for (Stop stop : startStops) {
             int departureTimeSec =(int)(timeUtils.timeToSeconds(departureTime) + findStop.CalculateWalkToStop(stop, source.getLatitude(), source.getLongitude()));

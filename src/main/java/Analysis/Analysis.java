@@ -2,7 +2,7 @@ package Analysis;
 
 import java.util.HashMap;
 
-import DB.ZipToDatabase;
+import DB.ProcessZip.ZipToDatabase;
 import Models.Coordinates;
 import RoutingAlgorithm.RaptorBuild;
 import RoutingAlgorithm.Raptor.RaptorAlgorithm;

@@ -20,7 +20,7 @@ public class TimeUtils {
 
     public String formatTime(int totalSeconds) {
          if (totalSeconds == INFINITY) return "INFINITY";
-         int hours = totalSeconds / 3600;
+         int hours = (totalSeconds / 3600) % 24;
          int minutes = (totalSeconds % 3600) / 60;
          int seconds = totalSeconds % 60;
          return String.format("%02d:%02d:%02d", hours, minutes, seconds);
