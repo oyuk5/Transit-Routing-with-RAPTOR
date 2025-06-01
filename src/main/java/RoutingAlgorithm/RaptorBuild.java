@@ -1,27 +1,23 @@
 package RoutingAlgorithm;
 
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import DB.DBManager;
-import RoutingAlgorithm.DisplayPath.Display;
-import RoutingAlgorithm.Raptor.RaptorAlgorithm;
-import RoutingAlgorithm.Raptor.BaseStructures;
-import RoutingAlgorithm.Utils.FindStop;
-import RoutingAlgorithm.Utils.Time.TimeUtils;
-import RoutingAlgorithm.DataModels.TransitData;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Stop;
+import RoutingAlgorithm.DataModels.TransitData;
+import RoutingAlgorithm.DisplayPath.Display;
+import RoutingAlgorithm.Raptor.BaseStructures;
+import RoutingAlgorithm.Raptor.RaptorAlgorithm;
+import RoutingAlgorithm.Utils.FindStop;
+import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class RaptorBuild {
-    private final DBManager dbManager = new DBManager();
     private final TimeUtils timeUtils = new TimeUtils();
-    private  TransitData transitData;
+    private final TransitData transitData;
     public RaptorBuild() throws Exception {
-        Connection conn = dbManager.connect();
-        this.transitData = new TransitData(conn);
+        this.transitData = new TransitData();
     }
 
 
@@ -29,6 +25,10 @@ public class RaptorBuild {
 
 
         FindStop findStop = new FindStop();
+
+        boolean justWalk = true;
+        int fullWalkTimeSec = (int)(timeUtils.timeToSeconds(departureTime) + findStop.CalculateWalkToEnd(source.getLatitude(), source.getLongitude(), target.getLatitude(), target.getLongitude()));
+
         ArrayList<Stop> startStops, destinationStops;
         
         startStops = findStop.CalculateAroundStops(source.getLatitude(), source.getLongitude(), 5000);
@@ -39,13 +39,22 @@ public class RaptorBuild {
         for (Stop stop : startStops) {
             int departureTimeSec =(int)(timeUtils.timeToSeconds(departureTime) + findStop.CalculateWalkToStop(stop, source.getLatitude(), source.getLongitude()));
             startStopTimes.put(stop, departureTimeSec);
+            if(departureTimeSec < fullWalkTimeSec && fullWalkTimeSec > 300) {
+                justWalk = false;
+            }
         }
-        RaptorAlgorithm raptor = new RaptorAlgorithm(transitData);
-        raptor.run(startStopTimes, departureTime);
-        BaseStructures baseStructures = new BaseStructures();
-        int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         Display displayPath = new Display();
-        return displayPath.pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
+        if(justWalk == false){
+            RaptorAlgorithm raptor = new RaptorAlgorithm(transitData);
+            raptor.run(startStopTimes, departureTime);
+            BaseStructures baseStructures = new BaseStructures();
+            int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
+            return displayPath.pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
+        }
+        else {
+            return displayPath.pathForWalking(destinationStops, source, timeUtils.timeToSeconds(departureTime), target, fullWalkTimeSec);
+        }
+        
     }
 
 }

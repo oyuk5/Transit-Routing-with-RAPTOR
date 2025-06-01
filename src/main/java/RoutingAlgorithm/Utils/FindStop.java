@@ -1,33 +1,31 @@
 package RoutingAlgorithm.Utils;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
 import DB.DBManager;
+import DB.SQL;
+import Models.Coordinates;
+import Models.Stop;
 import RoutingAlgorithm.Utils.Distance.DistanceCalculator;
 import RoutingAlgorithm.Utils.Distance.MetersCalculator;
 import RoutingAlgorithm.Utils.Walk.Walk;
 import RoutingAlgorithm.Utils.Walk.WalkingMeters;
-import Models.Coordinates;
-import Models.Stop;
 
 public class FindStop {
     private DBManager dbManager = new DBManager();
+    private SQL sql = new SQL();
+    public FindStop() {
+        this.sql = new SQL();
+    }
 
 
     public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) throws Exception {
         ArrayList<Stop> stops = new ArrayList<>();
-        Connection conn;
-        try {
-            conn = dbManager.connect();
-        } catch (Exception e){
-            throw new RuntimeException(e);
-        }
 
-        String sql = """
+        String querry = """
                 SELECT *,
        (6371000 * 2 *\s
         ASIN(SQRT(
@@ -48,11 +46,7 @@ ORDER BY distance ASC;
 
                     """;
 
-
-
-
-
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+        try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
             stmt.setDouble(1, lat);
             stmt.setDouble(2, lat);
             stmt.setDouble(3, lon);
@@ -79,6 +73,14 @@ ORDER BY distance ASC;
     public double CalculateWalkToStop(Stop stop, double lat, double lon) {
         Coordinates stopCoordinates = stop.getCoordinates();
         DistanceCalculator distanceCalculator = new MetersCalculator(lat, lon, stopCoordinates.getLatitude(), stopCoordinates.getLongitude());
+        double distance = distanceCalculator.getDistance();
+        Walk walk = new WalkingMeters(distance);
+        double time = walk.getTime();
+        return time;
+    }
+
+    public double CalculateWalkToEnd(double lats, double lons, double late, double lone){
+        DistanceCalculator distanceCalculator = new MetersCalculator(lats, lons, late, lone);
         double distance = distanceCalculator.getDistance();
         Walk walk = new WalkingMeters(distance);
         double time = walk.getTime();

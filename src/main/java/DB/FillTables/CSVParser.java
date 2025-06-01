@@ -1,10 +1,10 @@
-package DB;
+package DB.FillTables;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class CSVParser {
-    public static String[] splitLine(String line) {
+    protected String[] splitLine(String line) {
         List<String> result = new ArrayList<>();
         boolean inQuotes = false;
         StringBuilder currentField = new StringBuilder();

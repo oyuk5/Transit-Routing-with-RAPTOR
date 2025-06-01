@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.Map;
 
-import RoutingAlgorithm.Utils.FindStop;
-import RoutingAlgorithm.Raptor.BaseStructures;
-import RoutingAlgorithm.Utils.Time.TimeUtils;
-import RoutingAlgorithm.DataModels.JourneySegment;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Route.RouteStepWalk;
 import Models.Stop;
+import RoutingAlgorithm.DataModels.JourneySegment;
+import RoutingAlgorithm.Raptor.BaseStructures;
+import RoutingAlgorithm.Utils.FindStop;
+import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class Display extends BaseStructures {
     private TimeUtils timeUtils = new TimeUtils();
@@ -154,6 +154,24 @@ public class Display extends BaseStructures {
                 + timeUtils.formatTime(finalTotalArrivalTimeSeconds));
     }
 
+    public RouteResult pathForWalking(
+        ArrayList<Stop> destinationStops,
+        Coordinates startCoordinates,
+        int startTimeSeconds,
+        Coordinates endCoordinates,
+        int finalWalkTimeSeconds) {
+            ///*
+            System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+                + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
+                + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
+                + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
+                + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
+                + timeUtils.formatTime(finalWalkTimeSeconds));;
+            ///*
+            RouteResult route = new RouteResult();
+            route.addRouteStep(new RouteStepWalk(endCoordinates, finalWalkTimeSeconds, timeUtils.toHourMin(startTimeSeconds)));
+        return route;
+    }
 
     public RouteResult pathForCoordinateFinish(
             ArrayList<Stop> destinationStops,
@@ -211,17 +229,15 @@ public class Display extends BaseStructures {
                     }
                 }
             }
-        }
-
-        if (bestFinalStopId == null || roundForBestLastStop == -1) {
+        }        if (bestFinalStopId == null || roundForBestLastStop == -1) {
             System.out.println("Destination Coordinates (" + endCoordinates
                     + ") is unreachable");
+            return new RouteResult(); // Return empty route instead of null
         } else {
             LinkedList<JourneySegment> path = reconstructPath(bestFinalStopId, roundForBestLastStop);
             //printReconstructedPath(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop,endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
             return reconstructedPathResult(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop, endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
         }
-        return null;
     }
 
 
@@ -240,7 +256,7 @@ public class Display extends BaseStructures {
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
                 + timeUtils.formatTime(firstStopSegment.arrivalTime));
-        //*/
+        ///*
         int firstduration =  (firstStopSegment.arrivalTime - startTimeSeconds)/60;
         route.addRouteStep(new RouteStepWalk(firstStopSegment.arrivalStopIdCurrentSegment, firstduration, timeUtils.toHourMin(startTimeSeconds)));
         for (int i = 1; i < path.size(); i++) {

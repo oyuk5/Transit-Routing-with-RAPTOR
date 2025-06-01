@@ -1,14 +1,15 @@
 package GUI.Utilities;
 
-
-
 import org.jxmapviewer.JXMapViewer;
+
+import RoutingAlgorithm.RaptorBuild;
+
 public class MediatorGUI {
 
     private JXMapViewer mapViewer = null;
     private ClickMapAdapter clickMapAdapter = null;
     private DatabaseAdapterGUI databaseAdapter = null;
-    
+    private RaptorBuild raptorBuild;
 
     public void setMapViewer(JXMapViewer mapViewer) {
         this.mapViewer = mapViewer;
@@ -29,9 +30,9 @@ public class MediatorGUI {
     public void setDatabase(DatabaseAdapterGUI databaseAdapter) {
         this.databaseAdapter = databaseAdapter;
     }
+
     public DatabaseAdapterGUI getDatabase() {
         return databaseAdapter;
     }
 
-    
 }
