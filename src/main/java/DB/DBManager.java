@@ -1,61 +1,68 @@
 package DB;
 
-import java.sql.Connection;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 
-public class DBManager extends SQL {
+import DB.schema.GTFSDatabaseCreator;
 
-    protected ArrayList<String> getTableNames(Connection conn) throws Exception {
+public class DBManager {
+    private SQL sql;
+    private  GTFSDatabaseCreator gtfsDatabaseCreator;
+
+    public DBManager() {
+        sql = new SQL();
+        gtfsDatabaseCreator = new GTFSDatabaseCreator();
+        try {
+            gtfsDatabaseCreator.createAllTables();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public ArrayList<String> getTableNames() throws Exception {
         ArrayList<String> tableNames = new ArrayList<>();
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery("SELECT name FROM sqlite_master WHERE type='table'");
+        String querry = "SELECT name FROM sqlite_master WHERE type='table'";
+        ResultSet rs = sql.getResultSet(querry);
         while (rs.next()) {
             String tableName = rs.getString("name");
             tableNames.add(tableName);
         }
         rs.close();
-        stmt.close();
         return tableNames;
     }
 
-    protected ArrayList<String> getTableColumns(Connection conn, String tableName) throws Exception {
+    public ArrayList<String> getTableColumns(String tableName) throws Exception {
         ArrayList<String> columns = new ArrayList<>();
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery("PRAGMA table_info(" + tableName + ")");
+        String querry = "PRAGMA table_info(" + tableName + ")";
+        ResultSet rs = sql.getResultSet(querry);
         while (rs.next()) {
             columns.add(rs.getString("name"));
         }
         rs.close();
-        stmt.close();
         return columns;
     }
 
-    protected void clearTable(Connection conn, String tableName) throws Exception {
-        String sql = "DELETE FROM " + tableName;
-        Statement stmt = conn.createStatement();
-        int rowsDeleted = stmt.executeUpdate(sql);
-        stmt.close();
+    protected void clearTable(String tableName) throws Exception {
+        String querry = "DELETE FROM " + tableName;
+        sql.executeSQL(querry);
     }
 
-    public void clearDataInAllTables(Connection conn) throws Exception {
-        ArrayList<String> tableNames = getTableNames(conn);
+    public void clearDataInAllTables() throws Exception {
+        ArrayList<String> tableNames = getTableNames();
         for (String tableName : tableNames) {
-            clearTable(conn, tableName);
+            clearTable(tableName);
         }
     }
-    protected void dropTable(Connection conn, String tableName) throws Exception {
-        String sql = "DROP TABLE " + tableName;
-        Statement stmt = conn.createStatement();
-        int rowsDeleted = stmt.executeUpdate(sql);
-        stmt.close();
+
+    protected void dropTable(String tableName) throws Exception {
+        String querry = "DROP TABLE " + tableName;
+        sql.executeSQL(querry);
     }
 
-    public void dropDataInAllTables(Connection conn) throws Exception {
-        ArrayList<String> tableNames = getTableNames(conn);
+    public void dropAllTables() throws Exception {
+        ArrayList<String> tableNames = getTableNames();
         for (String tableName : tableNames) {
-            dropTable(conn, tableName);
+            dropTable(tableName);
         }
     }
 

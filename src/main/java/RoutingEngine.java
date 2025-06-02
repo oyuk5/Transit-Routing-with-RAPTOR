@@ -10,13 +10,13 @@ import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter; 
 
 import DB.DBManager;
-import DB.ZipToDatabase;
-import Trips.FindTrips;
-import models.Coordinates;
-import models.RouteResult;
+import DB.ProcessZip.ZipToDatabase;
+import Models.Coordinates;
+import Models.Route.RouteResult;
+import RoutingAlgorithm.RaptorBuild;
 
 public class RoutingEngine {
-    private FindTrips findTrips=null;
+    private RaptorBuild raptorBuild;
     private JSONReader requestReader =
         new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter =
@@ -50,9 +50,10 @@ public class RoutingEngine {
                     String zipFilePath = (String) request.get("load");
                     try {
                         DBManager db = new DBManager();
-                        db.dropDataInAllTables(db.connect());
+                        db.clearDataInAllTables();
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
-                        findTrips = new FindTrips();
+                        
+                        raptorBuild = new RaptorBuild();
                         sendOk("loaded");
                     } catch (Exception e) {
                         sendError("Failed to load zip file: " + e.getMessage());
@@ -77,7 +78,7 @@ public class RoutingEngine {
                         //Run algorithm
                         //RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint, startTime);
                         
-                        RouteResult routeResult = findTrips.run(sourcePoint, destinationPoint, startTime);
+                        RouteResult routeResult = raptorBuild.run(sourcePoint, destinationPoint, startTime);
                         /*
                         //Example of a route result for testing purposes 
                         RouteResult routeResult = new RouteResult();

@@ -1,31 +1,41 @@
 package DB;
 
-import java.io.File;
 import java.sql.Connection;
-import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
 
-public class SQL{
-    private String DB_URL;
+public class SQL {
+    protected Connection conn;
 
-    public SQL(){
-        Map<String, String> env = System.getenv();
-        String url = env.get("ROUTING_ENGINE_STORAGE_DIRECTORY");
-        if(url == null){
-            url = "DataBases/";
-        }
-        System.err.println("Connected to " + url);
-        DB_URL = "jdbc:sqlite:" + url + "gtfs.db";
+    public SQL() {
+        DBConnection dbConnection = DBConnection.getInstance();
+        this.conn = dbConnection.getConnection();
     }
 
-
-    public Connection connect() throws Exception {
-        return DriverManager.getConnection(DB_URL);
+    public Connection getConnection() {
+        return conn;
     }
-    protected void executeSQL(Connection conn, String sql) throws Exception {
-    try (Statement stmt = conn.createStatement()) {
-        stmt.execute(sql);
+
+    public void executeSQL(String sql) throws SQLException {
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
         }
+    }
+
+    public ResultSet getResultSet(String sql) throws SQLException {
+        Statement stmt = conn.createStatement();
+        return stmt.executeQuery(sql);
+    }
+
+    public PreparedStatement getPreparedSQL(String sql) throws SQLException {
+        return conn.prepareStatement(sql);
+    }
+
+    public ResultSet getPreparedResultSet(String sql) throws SQLException {
+        PreparedStatement pstmt = conn.prepareStatement(sql);
+        return pstmt.executeQuery();
     }
 }

@@ -26,7 +26,7 @@ repository.
 
  - `pom.xml`: [Maven][] configuration file.
 
- - `src/main/java/RoutingEngine.java`: Skeleton Routing Engine server implementation for you to
+ - `src/main/java/RoutingAlgorithm.java`: Skeleton Routing Engine server implementation for you to
    build on.
 
 ## Running specification
@@ -34,4 +34,4 @@ As you can see you can run different files in our program.
 
 If you want to run the GUI's go to src/main/java/GUI/MainPanels and run StartGUI.java
 
-If you want to run only the routing engine, go to src/main/java and run RoutingEngine.java. To customize your trip go to FindTrips.java in the Trips folder and change the lat/long values.
+If you want to run only the routing engine, go to src/main/java and run RoutingAlgorithm.java. To customize your trip go to FindTrips.java in the RoutingAlgorithm folder and change the lat/long values.
