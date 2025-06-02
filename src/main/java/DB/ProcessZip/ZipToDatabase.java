@@ -9,13 +9,12 @@ import java.util.zip.ZipInputStream;
 
 import DB.DBManager;
 import DB.SQL;
-import DB.schema.GTFSDatabaseCreator;
 
 public class ZipToDatabase extends SQL {
     private DBManager dbManager;
 
+
     public ZipToDatabase(String zipFilePath) throws SQLException {
-        new GTFSDatabaseCreator();
         this.dbManager = new DBManager();
         
         System.out.println("Starting ZIP processing: " + zipFilePath);

@@ -52,6 +52,7 @@ public class RoutingEngine {
                         DBManager db = new DBManager();
                         db.clearDataInAllTables();
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
+                        
                         raptorBuild = new RaptorBuild();
                         sendOk("loaded");
                     } catch (Exception e) {

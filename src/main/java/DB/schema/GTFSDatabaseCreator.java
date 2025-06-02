@@ -9,16 +9,19 @@ public class GTFSDatabaseCreator extends SQL {
 
     public GTFSDatabaseCreator() {
         this.sql = new SQL();
-       
-
     }
+
 
 public void createAllTables() throws Exception {
         List<AbstractTableCreator> tableCreators = List.of(
-            (AbstractTableCreator) new CreateGTFSStopTimesTable(),
             (AbstractTableCreator) new CreateGTFSAgencyTable(),
-            (AbstractTableCreator) new CreateGTFSRoutesTable()
-            
+            (AbstractTableCreator) new CreateGTFSRoutesTable(),
+            (AbstractTableCreator) new CreateGTFSStopsTable(),
+            (AbstractTableCreator) new CreateGTFSStopTimesTable(),
+            (AbstractTableCreator) new CreateGTFSTripsTable(),
+            (AbstractTableCreator) new СreateGTFSCalendarTable(),
+            (AbstractTableCreator) new СreateGTFSShapesTable(),
+            (AbstractTableCreator) new СreateGTFSTransfersTable()           
         );
 
         for (AbstractTableCreator creator : tableCreators) {

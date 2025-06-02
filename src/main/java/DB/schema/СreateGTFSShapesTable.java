@@ -1,6 +1,6 @@
 package DB.schema;
 
-public class СreateteGTFSShapesTable extends AbstractTableCreator{
+public class СreateGTFSShapesTable extends AbstractTableCreator{
     @Override
     protected String createSQL() {
         String createShapesTable = """

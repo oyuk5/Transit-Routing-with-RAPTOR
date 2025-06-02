@@ -1,6 +1,6 @@
 package DB.schema;
 
-public class СreateteGTFSTransfersTable extends AbstractTableCreator{
+public class СreateGTFSTransfersTable extends AbstractTableCreator{
     @Override
     protected String createSQL() {
         String createTransfersTable = """
