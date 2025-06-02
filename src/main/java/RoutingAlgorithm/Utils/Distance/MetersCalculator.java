@@ -1,5 +1,8 @@
 package RoutingAlgorithm.Utils.Distance;
 
+import RoutingAlgorithm.Utils.Walk.Walk;
+import RoutingAlgorithm.Utils.Walk.WalkingMeters;
+
 public class MetersCalculator extends DistanceCalculator {
     private double distance;
     private double startLat;
@@ -31,6 +34,13 @@ public class MetersCalculator extends DistanceCalculator {
 
     public double getDistance() {
         return distance;
+    }
+
+    //Create 2 objects to get time between 2 points (: :)
+    public double getTime(){
+        Walk walk = new WalkingMeters(getDistance());
+        double time = walk.getTime();
+        return time;
     }
 
 }

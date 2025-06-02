@@ -2,36 +2,39 @@ package RoutingAlgorithm.DisplayPath;
 
 import Models.Coordinates;
 import Models.Route.RouteResult;
+import Models.Route.RouteStepWalk;
 import Models.Stop;
 import RoutingAlgorithm.DataModels.JourneySegment;
 import RoutingAlgorithm.Raptor.BaseStructures;
 import RoutingAlgorithm.Utils.FindStop;
+import RoutingAlgorithm.Utils.Distance.MetersCalculator;
+import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 
 public class CoordinatePath extends BaseStructures {
     PathReconstruction pathReconstruction = new PathReconstruction();
 
     public RouteResult pathForCoordinateFinish(
-            ArrayList<Stop> destinationStops,
+            List<Stop> destinationStops,
             int maxRoundsUsedByAlgorithm,
             Coordinates startCoordinates,
             int startTimeSeconds,
             Coordinates endCoordinates,
             FindStop findStop) {
 
-        int bestArrivalTime = INFINITY;
+        MetersCalculator calc = new MetersCalculator(startCoordinates.getLatitude(), startCoordinates.getLongitude(), endCoordinates.getLatitude(), endCoordinates.getLongitude());
+        int bestArrivalTime = startTimeSeconds + (int)calc.getTime();
         String bestFinalStopId = null;
         int arrivalTimeAtFinalStop = INFINITY;
         int walkTimeFromBestFrinalStop = INFINITY;
         int roundForBestLastStop = -1;
 
         if (earliestArrivalTimes.isEmpty()) {
-            System.out.println(
-                    "Destination Coordinates (" + endCoordinates + ") is unreachable (no arrival times recorded).");
-            return new RouteResult();
+            return justWalk(startCoordinates, endCoordinates, bestArrivalTime, startTimeSeconds);
         }
 
         for (Stop destCandidateStop : destinationStops) {
@@ -70,15 +73,27 @@ public class CoordinatePath extends BaseStructures {
                     }
                 }
             }
-        }        if (bestFinalStopId == null || roundForBestLastStop == -1) {
-            System.out.println("Destination Coordinates (" + endCoordinates
-                    + ") is unreachable");
-            return new RouteResult(); // Return empty route instead of null
+        }        
+        if (bestFinalStopId == null || roundForBestLastStop == -1) {
+            return justWalk(startCoordinates, endCoordinates, bestArrivalTime, startTimeSeconds);
         } else {
 
             LinkedList<JourneySegment> path = pathReconstruction.reconstructPath(bestFinalStopId, roundForBestLastStop);
             //printReconstructedPath(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop,endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
             return pathReconstruction.reconstructedPathResult(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop, endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
         }
+    }
+
+    private RouteResult justWalk(Coordinates startCoordinates, Coordinates endCoordinates, int bestArrivalTime, int startTimeSeconds){
+        TimeUtils timeUtils = new TimeUtils();
+        System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+                + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
+                + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
+                + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
+                + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
+                + timeUtils.formatTime(bestArrivalTime));
+        RouteResult result = new RouteResult();
+        result.addRouteStep(new RouteStepWalk(endCoordinates, (bestArrivalTime-startTimeSeconds)/60, timeUtils.toHourMin(startTimeSeconds)));
+        return result;
     }
 }

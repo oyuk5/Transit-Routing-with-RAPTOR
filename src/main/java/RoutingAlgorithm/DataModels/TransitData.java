@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Set;
 
 import DB.SQL;
+import Models.Stop;
+import Models.Coordinates;
 import RoutingAlgorithm.DataModels.Records.StopData;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Transfer;
@@ -22,6 +24,7 @@ public class TransitData {
     public Map<String, Trip> tripsMapById;
     public Map<String, List<Trip>> routeToTripsMap;
     public Map<String, Set<Transfer>> footpathGraph;
+    public List<Stop> stoplist;
     private TimeUtils timeUtils = new TimeUtils();
 
     private FootpathTransfersGenerator footpathTransfersGenerator;
@@ -36,6 +39,7 @@ public class TransitData {
         this.routeToTripsMap = new HashMap<>();
         this.footpathTransfersGenerator = new FootpathTransfersGenerator();
 
+        stoplist = loadStops();
         List<StopData> stopsData = loadStopsData();
         for (StopData stop : stopsData) {
             allStopIds.add(stop.id());
@@ -48,6 +52,25 @@ public class TransitData {
         Map<String, String> tripIdToRouteIdMap = loadTripToRouteMapping();
         loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
 
+    }
+
+    private List<Stop> loadStops() {
+        List<Stop> stops = new ArrayList<>();
+        String querry = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
+        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
+            while (rs.next()) {
+                stops.add(new Stop(
+                    rs.getString("stop_id"),
+                    rs.getString("stop_name"),
+                    new Coordinates(
+                    rs.getDouble("stop_lat"),
+                    rs.getDouble("stop_lon"))
+                ));
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading stops: " + e.getMessage());
+        }
+        return stops;
     }
 
     private List<StopData> loadStopsData() {

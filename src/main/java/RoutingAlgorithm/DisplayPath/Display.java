@@ -22,7 +22,7 @@ public class Display extends BaseStructures {
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
                 + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
-                + timeUtils.formatTime(finalWalkTimeSeconds));;
+                + timeUtils.formatTime(finalWalkTimeSeconds));
             ///*
             RouteResult route = new RouteResult();
             route.addRouteStep(new RouteStepWalk(endCoordinates, finalWalkTimeSeconds, timeUtils.toHourMin(startTimeSeconds)));
