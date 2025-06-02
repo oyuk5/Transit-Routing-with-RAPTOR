@@ -18,7 +18,7 @@ public class JourneySegment {
         this.previousStopId = null;
         this.arrivalStopIdCurrentSegment = originStopId;
         this.tripId = null;
-        this.isTransfer = false;
+        this.isTransfer = true;
         this.arrivalTime = departureTime;
         this.timeAtPrevStopBeforeAction = departureTime;
     }

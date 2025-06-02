@@ -79,6 +79,17 @@ public class CoordinatePath extends BaseStructures {
         } else {
 
             LinkedList<JourneySegment> path = pathReconstruction.reconstructPath(bestFinalStopId, roundForBestLastStop);
+            boolean onlyWalking = true;
+            for (JourneySegment segment : path){
+                if (!segment.isTransfer){
+                    onlyWalking = false;
+                    break;
+                }
+            }
+            if(onlyWalking){
+                return justWalk(startCoordinates, endCoordinates, bestArrivalTime, startTimeSeconds);
+            }
+            
             //printReconstructedPath(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop,endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
             return pathReconstruction.reconstructedPathResult(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop, endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
         }
