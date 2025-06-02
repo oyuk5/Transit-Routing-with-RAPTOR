@@ -1,6 +1,7 @@
 target/
 databases/
-src\main\java\GUI\
+*/GUI/
+*/Analysis/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
