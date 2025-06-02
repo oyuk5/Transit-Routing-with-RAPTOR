@@ -1,6 +1,6 @@
 package DB.schema;
 
-public class СreateGTFSCalendarTable extends AbstractTableCreator{
+public class CreateGTFSCalendarTable extends AbstractTableCreator{
     @Override
     protected String createSQL() {
         String createCalendarTable = """
