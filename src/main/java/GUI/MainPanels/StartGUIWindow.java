@@ -19,16 +19,18 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 import DB.DBManager;
 import DB.ProcessZip.ZipToDatabase;
+import DB.schema.GTFSDatabaseCreator;
 
 public class StartGUIWindow {
     private JLabel statusLabel;
     private boolean isDataLoaded = false;
+    private GTFSDatabaseCreator gtfsDatabaseCreator;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             StartGUIWindow startGUI = new StartGUIWindow();
             startGUI.initComponents();
-            
+
         });
 
     }
@@ -105,6 +107,12 @@ public class StartGUIWindow {
             try {
                 DBManager db = new DBManager();
                 db.clearDataInAllTables();
+                gtfsDatabaseCreator = new GTFSDatabaseCreator();
+                try {
+                    gtfsDatabaseCreator.createAllTables();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
                 new ZipToDatabase(selectedFile.getAbsolutePath());
                 SwingUtilities.invokeLater(() -> {
                     statusLabel.setText("GTFS data imported successfully!");

@@ -3,20 +3,11 @@ package DB;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 
-import DB.schema.GTFSDatabaseCreator;
-
 public class DBManager {
     private SQL sql;
-    private  GTFSDatabaseCreator gtfsDatabaseCreator;
 
     public DBManager() {
         sql = new SQL();
-        gtfsDatabaseCreator = new GTFSDatabaseCreator();
-        try {
-            gtfsDatabaseCreator.createAllTables();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     public ArrayList<String> getTableNames() throws Exception {

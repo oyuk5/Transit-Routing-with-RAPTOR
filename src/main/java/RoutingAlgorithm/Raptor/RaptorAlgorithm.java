@@ -1,6 +1,5 @@
 package RoutingAlgorithm.Raptor;
 
-import java.sql.Connection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,7 +13,6 @@ import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class RaptorAlgorithm extends BaseStructures {
 
-    private Connection connection;
     private TimeUtils timeUtils = new TimeUtils();
     private RaptorHeleperMethods raptorHelperMethods;
     private TransitData transitData;
@@ -22,7 +20,6 @@ public class RaptorAlgorithm extends BaseStructures {
     private TransfersHandler transfersHandler;
 
     public RaptorAlgorithm( TransitData transitData) {
-        this.connection = connection;
         this.transitData = transitData;
         this.raptorHelperMethods = new RaptorHeleperMethods(transitData);
         this.transfersHandler = new TransfersHandler(transitData);

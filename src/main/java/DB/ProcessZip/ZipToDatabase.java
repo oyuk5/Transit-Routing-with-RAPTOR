@@ -13,38 +13,39 @@ import DB.SQL;
 public class ZipToDatabase extends SQL {
     private DBManager dbManager;
 
-
     public ZipToDatabase(String zipFilePath) throws SQLException {
         this.dbManager = new DBManager();
-        
+
         System.out.println("Starting ZIP processing: " + zipFilePath);
-        
+
         try (FileInputStream fis = new FileInputStream(zipFilePath);
-             ZipInputStream zis = new ZipInputStream(fis)) {
+                ZipInputStream zis = new ZipInputStream(fis)) {
             processZip(zis);
         } catch (FileNotFoundException e) {
             throw new SQLException("GTFS zip file not found: " + zipFilePath, e);
         } catch (IOException e) {
             throw new SQLException("Error processing GTFS zip file: " + zipFilePath, e);
         }
-    }    private void processZip(ZipInputStream zis) throws IOException, SQLException {
+    }
+
+    private void processZip(ZipInputStream zis) throws IOException, SQLException {
         System.out.println("Starting transaction...");
-        
+
         try {
             conn.setAutoCommit(false);
-            
+
             ArrayList<String> tableNames = dbManager.getTableNames();
             GTFSTableProcessor processor = new GTFSTableProcessor(tableNames);
             ZipReader zipReader = new ZipReader();
-            
+
             zipReader.processZipEntries(zis, processor);
-            
-            System.out.println("Processed " + processor.getSuccessfulProcessed() + 
-                             " out of " + processor.getTotalProcessed() + " files");
-            
+
+            System.out.println("Processed " + processor.getSuccessfulProcessed() +
+                    " out of " + processor.getTotalProcessed() + " files");
+
             conn.commit();
             System.out.println("Transaction committed successfully");
-            
+
         } catch (Exception e) {
             System.err.println("Error during ZIP processing: " + e.getMessage());
             e.printStackTrace();

@@ -7,24 +7,24 @@ import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
-import com.leastfixedpoint.json.JSONWriter; 
+import com.leastfixedpoint.json.JSONWriter;
 
 import DB.DBManager;
 import DB.ProcessZip.ZipToDatabase;
+import DB.schema.GTFSDatabaseCreator;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import RoutingAlgorithm.RaptorBuild;
 
 public class RoutingEngine {
     private RaptorBuild raptorBuild;
-    private JSONReader requestReader =
-        new JSONReader(new InputStreamReader(System.in));
-    private JSONWriter<OutputStreamWriter> responseWriter =
-        new JSONWriter<>(new OutputStreamWriter(System.out));
+    private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
+    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
+    private GTFSDatabaseCreator gtfsDatabaseCreator;
 
     public static void main(String[] args) throws Exception {
-        new RoutingEngine().run(); 
-    }  
+        new RoutingEngine().run();
+    }
 
     public void run() throws IOException {
         System.err.println("Starting");
@@ -40,19 +40,25 @@ public class RoutingEngine {
                 break;
             }
 
-            if (json instanceof Map<?,?>) {
-                Map<?,?> request = (Map<?,?>) json;
+            if (json instanceof Map<?, ?>) {
+                Map<?, ?> request = (Map<?, ?>) json;
                 if (request.containsKey("ping")) {
                     sendOk(Map.of("pong", request.get("ping")));
                     continue;
                 }
-                if(request.containsKey("load")) {
+                if (request.containsKey("load")) {
                     String zipFilePath = (String) request.get("load");
                     try {
                         DBManager db = new DBManager();
                         db.clearDataInAllTables();
+                        gtfsDatabaseCreator = new GTFSDatabaseCreator();
+                        try {
+                            gtfsDatabaseCreator.createAllTables();
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                         ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
-                        
+
                         raptorBuild = new RaptorBuild();
                         sendOk("loaded");
                     } catch (Exception e) {
@@ -60,7 +66,8 @@ public class RoutingEngine {
                     }
                     continue;
                 }
-                if(request.containsKey("routeFrom")&&request.containsKey("to")&&request.containsKey("startingAt")) {
+                if (request.containsKey("routeFrom") && request.containsKey("to")
+                        && request.containsKey("startingAt")) {
                     Map<String, BigDecimal> source, destination;
                     Coordinates sourcePoint, destinationPoint;
                     String startTime;
@@ -68,23 +75,28 @@ public class RoutingEngine {
                         source = (Map) request.get("routeFrom");
                         sourcePoint = new Coordinates(source.get("lat").doubleValue(), source.get("lon").doubleValue());
                         destination = (Map) request.get("to");
-                        destinationPoint = new Coordinates(destination.get("lat").doubleValue(), destination.get("lon").doubleValue());
+                        destinationPoint = new Coordinates(destination.get("lat").doubleValue(),
+                                destination.get("lon").doubleValue());
                         startTime = (String) request.get("startingAt");
                     } catch (Exception e) {
                         sendError("Trip is entered not according to manual:" + e.getMessage());
                         continue;
                     }
                     try {
-                        //Run algorithm
-                        //RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint, startTime);
-                        
+                        // Run algorithm
+                        // RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint,
+                        // startTime);
+
                         RouteResult routeResult = raptorBuild.run(sourcePoint, destinationPoint, startTime);
                         /*
-                        //Example of a route result for testing purposes 
-                        RouteResult routeResult = new RouteResult();
-                        routeResult.addRouteStep(new RouteStepWalk(new Coordinates(3, 3), 1, "08:30"));
-                        routeResult.addRouteStep(new RouteStepRide(new Coordinates(2, 2), 6, "08:35", "Hoofdstraat", new RouteInfo("My Bus Company", "5", "Bus Number 5", "Naar Hoofdstraat")));
-                        */
+                         * //Example of a route result for testing purposes
+                         * RouteResult routeResult = new RouteResult();
+                         * routeResult.addRouteStep(new RouteStepWalk(new Coordinates(3, 3), 1,
+                         * "08:30"));
+                         * routeResult.addRouteStep(new RouteStepRide(new Coordinates(2, 2), 6, "08:35",
+                         * "Hoofdstraat", new RouteInfo("My Bus Company", "5", "Bus Number 5",
+                         * "Naar Hoofdstraat")));
+                         */
                         sendOk(routeResult.toJSON());
                         continue;
                     } catch (Exception e) {
@@ -92,7 +104,6 @@ public class RoutingEngine {
                         continue;
                     }
                 }
-
 
                 // ... process other requests here
             }
