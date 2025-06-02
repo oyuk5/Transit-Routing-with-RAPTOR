@@ -52,11 +52,11 @@ public class DatabaseAdapterGUI {
                 AND s.shape_pt_sequence >
                 (SELECT s.shape_pt_sequence FROM trips t
                 JOIN shapes s ON s.shape_id = t.shape_id
-                WHERE t.trip_id = ? and s.shape_pt_lat = ? and s.shape_pt_lon = ?) 
+                WHERE t.trip_id = ? and ABS(s.shape_pt_lat - ?) < 0.0001 and ABS(s.shape_pt_lon - ?) < 0.0001) 
                 AND s.shape_pt_sequence <
                 (SELECT s.shape_pt_sequence FROM trips t
                 JOIN shapes s ON s.shape_id = t.shape_id
-                WHERE t.trip_id = ? and s.shape_pt_lat = ? and s.shape_pt_lon = ?)
+                WHERE t.trip_id = ? and ABS(s.shape_pt_lat - ?) < 0.0001 and ABS(s.shape_pt_lon - ?) < 0.0001)
                 ORDER BY s.shape_pt_sequence;
                 """;
 

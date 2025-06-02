@@ -23,7 +23,7 @@ public class Coordinates {
     }
 
     public String toString() {
-        return "Coordinates{latitude='" + latitude + "' longitude=" + longitude + "}";
+        return "Coordinates{latitude=" + latitude + " longitude=" + longitude + "}";
     }
 
     public HashMap<String, Double> toJSON() {

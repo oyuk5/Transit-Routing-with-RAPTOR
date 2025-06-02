@@ -99,8 +99,8 @@ public class AnalysisDatabaseAdapter {
             """
             SELECT stop_id 
             FROM stops
-            WHERE stop_lat = ?
-            AND stop_lon = ?
+            WHERE ABS(stop_lat - ?) < 0.0001
+            AND ABS(stop_lon - ?) < 0.0001
             AND stop_id IN 
             (SELECT stop_id 
             FROM stop_times
@@ -118,7 +118,7 @@ public class AnalysisDatabaseAdapter {
 
         
         if(rs.next()) {
-            id = rs.getString(0);
+            id = rs.getString("stop_id");
         } else {
             System.err.println("Minimum stop not found");
             throw new RuntimeException("Stop not found");

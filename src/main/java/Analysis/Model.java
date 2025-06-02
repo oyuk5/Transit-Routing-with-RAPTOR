@@ -86,7 +86,7 @@ public class Model {
     public RouteResult generateRandomRoute() throws Exception{
         Coordinates start = strategy.randomPoint();
         Coordinates end = strategy.randomPoint();
-        String time = (8+random.nextInt(13)) + ":" + random.nextInt(60);
+        String time = (random.nextInt(24)) + ":" + random.nextInt(60);
         RouteResult res = algorithm.run(start, end, time);
         return res;
     }
