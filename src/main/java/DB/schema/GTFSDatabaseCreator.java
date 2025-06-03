@@ -19,9 +19,9 @@ public void createAllTables() throws Exception {
             (AbstractTableCreator) new CreateGTFSStopsTable(),
             (AbstractTableCreator) new CreateGTFSStopTimesTable(),
             (AbstractTableCreator) new CreateGTFSTripsTable(),
-            (AbstractTableCreator) new СreateGTFSCalendarTable(),
-            (AbstractTableCreator) new СreateGTFSShapesTable(),
-            (AbstractTableCreator) new СreateGTFSTransfersTable()           
+            (AbstractTableCreator) new CreateGTFSCalendarTable(),
+            (AbstractTableCreator) new CreateGTFSShapesTable(),
+            (AbstractTableCreator) new CreateGTFSTransfersTable()           
         );
 
         for (AbstractTableCreator creator : tableCreators) {

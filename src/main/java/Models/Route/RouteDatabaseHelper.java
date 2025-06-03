@@ -27,7 +27,7 @@ public class RouteDatabaseHelper {
         try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
             stmt.setString(1, stopId);
             try (ResultSet rs = stmt.executeQuery()) {
-                // System.out.println("query");
+                // System.err.println("query");
                 if (rs.next()) {
                     return new Coordinates(Double.parseDouble(rs.getString("stop_lat")),
                             Double.parseDouble(rs.getString("stop_lon")));
@@ -54,7 +54,7 @@ public class RouteDatabaseHelper {
         try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
             stmt.setString(1, stopId);
             try (ResultSet rs = stmt.executeQuery()) {
-                // System.out.println("query");
+                // System.err.println("query");
                 if (rs.next()) {
                     Coordinates coord = new Coordinates(Double.parseDouble(rs.getString("stop_lat")),
                             Double.parseDouble(rs.getString("stop_lon")));
@@ -89,7 +89,7 @@ public class RouteDatabaseHelper {
         try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
             stmt.setString(1, trip_id);
             try (ResultSet rs = stmt.executeQuery()) {
-                // System.out.println("query");
+                // System.err.println("query");
                 if (rs.next()) {
 
                     String longName = rs.getString("route_long_name");

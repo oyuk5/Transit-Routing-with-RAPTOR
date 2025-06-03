@@ -66,16 +66,15 @@ public class ControlPanel extends JPanel {
             actionPanelNames.add(actionPanel.getName());
         }
 
-        // Simple multithreading toggle - student-level implementation
+        //  multithreading toggle
         JCheckBox multithreadingCheckbox = new JCheckBox("Enable Multithreading", RaptorAlgorithm.isMultithreadingEnabled());
-        multithreadingCheckbox.setToolTipText("Toggle parallel processing of routes for faster computation");
+        multithreadingCheckbox.setToolTipText("ACtivate parallel processing ");
         multithreadingCheckbox.addItemListener(e -> {
             boolean isSelected = (e.getStateChange() == ItemEvent.SELECTED);
             RaptorAlgorithm.setMultithreadingEnabled(isSelected);
-            // Update tooltip to show current status
             multithreadingCheckbox.setToolTipText(isSelected ? 
-                "Multithreading ON - Routes processed in parallel" : 
-                "Multithreading OFF - Routes processed sequentially");
+                "Multithreading ON " : 
+                "Multithreading OFF ");
         });
 
         JLabel label = new JLabel("Choose an option");
@@ -100,10 +99,8 @@ public class ControlPanel extends JPanel {
 
         JPanel dialogPanel = new JPanel();
         dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.Y_AXIS));
-        
-        // Add multithreading toggle at the top
-        dialogPanel.add(multithreadingCheckbox);
-        dialogPanel.add(Box.createVerticalStrut(10)); // Add some spacing
+                dialogPanel.add(multithreadingCheckbox);
+        dialogPanel.add(Box.createVerticalStrut(10)); 
         
         dialogPanel.add(label);
         dialogPanel.add(combo);

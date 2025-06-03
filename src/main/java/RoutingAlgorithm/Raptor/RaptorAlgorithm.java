@@ -56,11 +56,11 @@ public class RaptorAlgorithm extends BaseStructures {
 
         // Main RAPTOR loop (k = round number)
         for (int k = 1; k <= MAX_ROUNDS && improvedInLastRound; k++) {
-            System.out.println("\n--- Round " + k + " ---");
+            System.err.println("\n--- Round " + k + " ---");
 
             Set<String> previousMarkedStops = markedStops.getOrDefault(k - 1, Collections.emptySet());
             if (previousMarkedStops.isEmpty()) {
-                System.out.println("No reachable stops found in previous round " + (k - 1) + ". Stopping.");
+                System.err.println("No reachable stops found in previous round " + (k - 1) + ". Stopping.");
                 break; // Algorithm terminates if no stops were reached
             }
 
@@ -70,7 +70,7 @@ public class RaptorAlgorithm extends BaseStructures {
             markedStops.put(k, new HashSet<>());
 
             // Step 1: Collect routes serving the stops marked in round k-1
-            System.out.println(
+            System.err.println(
                     "Processing stops marked in round " + (k - 1) + ": " + previousMarkedStops.size() + " stops");
             Map<String, Set<String>> routesToProcess = raptorHelperMethods
                     .getRoutesServingStops(previousMarkedStops);
@@ -85,14 +85,14 @@ public class RaptorAlgorithm extends BaseStructures {
                     + markedStops.getOrDefault(k, Collections.emptySet()).size());
 
             // Step 3: Apply transfers (consider stops from k-1 and newly marked in k)
-            System.out.println("Applying transfers for round " + k + "...");
+            System.err.println("Applying transfers for round " + k + "...");
             transfersHandler.applyTransfers(k);
-            System.out.println("Finished applying transfers for round " + k + ".");
+            System.err.println("Finished applying transfers for round " + k + ".");
 
             // Check for improvement
             improvedInLastRound = raptorHelperMethods.wereAnyTimesImproved(k);
             if (!improvedInLastRound) {
-                System.out.println("No arrival times improved in round " + k + ". Stopping algorithm.");
+                System.err.println("No arrival times improved in round " + k + ". Stopping algorithm.");
             }
         }
         
@@ -170,7 +170,7 @@ public class RaptorAlgorithm extends BaseStructures {
 
     private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         Map<String, Integer> initialTimes = new HashMap<>();
-        System.out.println(transitData.allStopIds.size() + " stops found in transit data");
+        System.err.println(transitData.allStopIds.size() + " stops found in transit data");
 
 
         // Pre-populate all stops with INFINITY time
@@ -178,7 +178,7 @@ public class RaptorAlgorithm extends BaseStructures {
             initialTimes.put(stopId, INFINITY);
         }
 
-        System.out.println("Initialized " + initialTimes.size() + " stops with INFINITY arrival time.");
+        System.err.println("Initialized " + initialTimes.size() + " stops with INFINITY arrival time.");
 
         earliestArrivalTimes.put(0, initialTimes);
 

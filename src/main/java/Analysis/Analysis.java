@@ -1,6 +1,10 @@
 package Analysis;
 
+import java.security.KeyStore.Entry;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.PriorityQueue;
 
 import DB.ProcessZip.ZipToDatabase;
 import Models.Coordinates;
@@ -54,15 +58,21 @@ public class Analysis {
 
         //changeable aspect
         strategy = new NormalRandomStrategy(minPoint, maxPoint);
-        int n = 10;
+        int n = 100;
 
         model = new Model(algorithm, strategy, database);
         HashMap<String, Integer> result = model.countStopUsage(n);
-        for (String stopId : result.keySet()) {
-            if(result.get(stopId) > 0){
-                System.err.println("StopId: " + stopId + ", usage count: " + result.get(stopId));
-            }
-            
+        
+        Map<String, Integer> sortedMap = result.entrySet()
+            .stream()
+            .sorted(Map.Entry.comparingByValue()) // Use .reversed() for descending
+            .collect(
+                LinkedHashMap::new,
+                (m, e) -> m.put(e.getKey(), e.getValue()),
+                LinkedHashMap::putAll
+            );
+        for (String stopId : sortedMap.keySet()) {    
+            System.err.println("StopId: " + stopId + ", usage count: " + result.get(stopId));
         }
     }
 

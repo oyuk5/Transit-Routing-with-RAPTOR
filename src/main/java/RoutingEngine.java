@@ -110,6 +110,7 @@ public class RoutingEngine {
 
             sendError("Bad request");
         }
+        System.exit(0);
     }
 
     private void sendOk(Object value) throws IOException {
@@ -123,5 +124,4 @@ public class RoutingEngine {
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }
-
 }

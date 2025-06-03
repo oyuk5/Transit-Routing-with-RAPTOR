@@ -15,9 +15,9 @@ public class ZipToDatabase extends SQL {
 
     public ZipToDatabase(String zipFilePath) throws SQLException {
         this.dbManager = new DBManager();
-
-        System.out.println("Starting ZIP processing: " + zipFilePath);
-
+        
+        System.err.println("Starting ZIP processing: " + zipFilePath);
+        
         try (FileInputStream fis = new FileInputStream(zipFilePath);
                 ZipInputStream zis = new ZipInputStream(fis)) {
             processZip(zis);
@@ -26,11 +26,9 @@ public class ZipToDatabase extends SQL {
         } catch (IOException e) {
             throw new SQLException("Error processing GTFS zip file: " + zipFilePath, e);
         }
-    }
-
-    private void processZip(ZipInputStream zis) throws IOException, SQLException {
-        System.out.println("Starting transaction...");
-
+    }    private void processZip(ZipInputStream zis) throws IOException, SQLException {
+        System.err.println("Starting transaction...");
+        
         try {
             conn.setAutoCommit(false);
 
@@ -39,19 +37,19 @@ public class ZipToDatabase extends SQL {
             ZipReader zipReader = new ZipReader();
 
             zipReader.processZipEntries(zis, processor);
-
-            System.out.println("Processed " + processor.getSuccessfulProcessed() +
-                    " out of " + processor.getTotalProcessed() + " files");
-
+            
+            System.err.println("Processed " + processor.getSuccessfulProcessed() + 
+                             " out of " + processor.getTotalProcessed() + " files");
+            
             conn.commit();
-            System.out.println("Transaction committed successfully");
-
+            System.err.println("Transaction committed successfully");
+            
         } catch (Exception e) {
             System.err.println("Error during ZIP processing: " + e.getMessage());
             e.printStackTrace();
             try {
                 conn.rollback();
-                System.out.println("Transaction rolled back");
+                System.err.println("Transaction rolled back");
             } catch (SQLException rollbackEx) {
                 System.err.println("Failed to rollback: " + rollbackEx.getMessage());
                 e.addSuppressed(rollbackEx);
