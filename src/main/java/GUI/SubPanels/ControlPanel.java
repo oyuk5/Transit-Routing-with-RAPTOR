@@ -1,6 +1,7 @@
 package GUI.SubPanels;
 
 import javax.swing.BoxLayout;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -36,6 +37,7 @@ import GUI.SubPanels.ActionPanels.HeatmapActionPanel;
 import GUI.SubPanels.ActionPanels.RouteActionPanel;
 import GUI.SubPanels.ActionPanels.StopsActionPanel;
 import GUI.Utilities.MediatorGUI;
+import RoutingAlgorithm.Raptor.RaptorAlgorithm;
 
 public class ControlPanel extends JPanel {
 
@@ -64,6 +66,17 @@ public class ControlPanel extends JPanel {
             actionPanelNames.add(actionPanel.getName());
         }
 
+        // Simple multithreading toggle - student-level implementation
+        JCheckBox multithreadingCheckbox = new JCheckBox("Enable Multithreading", RaptorAlgorithm.isMultithreadingEnabled());
+        multithreadingCheckbox.setToolTipText("Toggle parallel processing of routes for faster computation");
+        multithreadingCheckbox.addItemListener(e -> {
+            boolean isSelected = (e.getStateChange() == ItemEvent.SELECTED);
+            RaptorAlgorithm.setMultithreadingEnabled(isSelected);
+            // Update tooltip to show current status
+            multithreadingCheckbox.setToolTipText(isSelected ? 
+                "Multithreading ON - Routes processed in parallel" : 
+                "Multithreading OFF - Routes processed sequentially");
+        });
 
         JLabel label = new JLabel("Choose an option");
 
@@ -87,6 +100,11 @@ public class ControlPanel extends JPanel {
 
         JPanel dialogPanel = new JPanel();
         dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.Y_AXIS));
+        
+        // Add multithreading toggle at the top
+        dialogPanel.add(multithreadingCheckbox);
+        dialogPanel.add(Box.createVerticalStrut(10)); // Add some spacing
+        
         dialogPanel.add(label);
         dialogPanel.add(combo);
 

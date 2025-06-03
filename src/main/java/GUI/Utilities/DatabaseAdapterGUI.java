@@ -45,10 +45,33 @@ public class DatabaseAdapterGUI {
     }
 
     public List<Coordinates> getCoordinatesOnRoute(String tripId, Coordinates start, Coordinates finish){
+        // First check if this trip has shape data
+        String checkShapeQuery = "SELECT shape_id FROM trips WHERE trip_id = ? AND shape_id IS NOT NULL";
+        String shapeId = null;
+        
+        try(PreparedStatement checkStmt = sql.getPreparedSQL(checkShapeQuery)) {
+            checkStmt.setString(1, tripId);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (rs.next()) {
+                    shapeId = rs.getString("shape_id");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error checking for shape data: " + e.getMessage());
+            return new ArrayList<>(); // Return empty list if no shape data
+        }
+        
+        // If no shape data available, return empty list
+        if (shapeId == null) {
+            System.out.println("No shape data available for trip: " + tripId);
+            return new ArrayList<>();
+        }
+        
         String sqlRequest = """
                 SELECT s.shape_pt_lat, s.shape_pt_lon FROM trips t
                 JOIN shapes s ON s.shape_id = t.shape_id
                 WHERE t.trip_id = ? 
+                AND s.shape_id IS NOT NULL
                 AND s.shape_pt_sequence >
                 (SELECT s.shape_pt_sequence FROM trips t
                 JOIN shapes s ON s.shape_id = t.shape_id
@@ -85,8 +108,9 @@ public class DatabaseAdapterGUI {
             }
         } catch (Exception e) {
             // TODO: handle exception
-            System.err.println("SQL Error getting routes serving stops: " + e.getMessage());
-            throw new RuntimeException("SQL Error getting routes serving stops");
+            System.err.println("SQL Error getting coordinates on route: " + e.getMessage());
+            // Return empty list instead of throwing exception
+            return new ArrayList<>();
         }
 
         return coordBetween;

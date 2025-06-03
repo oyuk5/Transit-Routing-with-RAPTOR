@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.Set;
 
 import DB.SQL;
-import Models.Stop;
 import Models.Coordinates;
+import Models.Stop;
 import RoutingAlgorithm.DataModels.Records.StopData;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Transfer;

@@ -1,10 +1,16 @@
 package RoutingAlgorithm.Raptor;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import Models.Stop;
 import RoutingAlgorithm.DataModels.JourneySegment;
@@ -18,14 +24,29 @@ public class RaptorAlgorithm extends BaseStructures {
     private TransitData transitData;
     private int startTimeSeconds = 0;
     private TransfersHandler transfersHandler;
+    private ExecutorService routeProcessingThreadPool;
+    private final int NUM_THREADS = Runtime.getRuntime().availableProcessors();
+    private static boolean ENABLE_MULTITHREADING = true;
+    public static void setMultithreadingEnabled(boolean enabled ){
+        ENABLE_MULTITHREADING = enabled;
+        System.out.println("Multithreading " + (enabled ? "enabled" : "disabled"));
+    }
+    public static boolean isMultithreadingEnabled() {
+        return ENABLE_MULTITHREADING;
+    }
 
     public RaptorAlgorithm( TransitData transitData) {
         this.transitData = transitData;
         this.raptorHelperMethods = new RaptorHeleperMethods(transitData);
         this.transfersHandler = new TransfersHandler(transitData);
+    
+        this.routeProcessingThreadPool = Executors.newFixedThreadPool(NUM_THREADS);
     }
 
     public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {
+        // Start timing the entire algorithm
+        long algorithmStartTime = System.currentTimeMillis();
+        
         BaseStructures.clearData();
         this.startTimeSeconds = timeUtils.timeToSeconds(departureTime);
 
@@ -54,15 +75,12 @@ public class RaptorAlgorithm extends BaseStructures {
             Map<String, Set<String>> routesToProcess = raptorHelperMethods
                     .getRoutesServingStops(previousMarkedStops);
             System.out.println("Found " + routesToProcess.size() + " routes serving these stops.");
-
-            // Step 2: Process trips along these routes
-            for (Map.Entry<String, Set<String>> entry : routesToProcess.entrySet()) {
-                String routeId = entry.getKey();
-                // Pass the stops ON THIS ROUTE that were marked in k-1
-                Set<String> markedStopsOnThisRoute = entry.getValue();
-                Processing processing = new Processing(transitData, startTimeSeconds);
-                processing.processRoute(k, routeId, markedStopsOnThisRoute);
+            if (ENABLE_MULTITHREADING) {
+                processRoutesInParallel(k, routesToProcess);
+            } else {
+                processRoutesSingleThreaded(k, routesToProcess);
             }
+            
             System.out.println("Finished processing trips for round " + k + ". Stops updated by trips: "
                     + markedStops.getOrDefault(k, Collections.emptySet()).size());
 
@@ -75,6 +93,77 @@ public class RaptorAlgorithm extends BaseStructures {
             improvedInLastRound = raptorHelperMethods.wereAnyTimesImproved(k);
             if (!improvedInLastRound) {
                 System.out.println("No arrival times improved in round " + k + ". Stopping algorithm.");
+            }
+        }
+        
+        shutdownThreadPool();
+        
+        long algorithmEndTime = System.currentTimeMillis();
+        long totalTime = algorithmEndTime - algorithmStartTime;
+        String threadingMode = ENABLE_MULTITHREADING ? "multithreaded" : "single-threaded";
+        System.out.println("RAPTOR algorithm completed (" + threadingMode + "): " + totalTime + "ms");
+    }
+    
+    private void processRoutesInParallel(int k, Map<String, Set<String>> routesToProcess) {
+        List<Future<?>> futures = new ArrayList<>();
+        
+        long startTime = System.currentTimeMillis();
+        
+        // Submit each route processing task to the thread pool
+        for (Map.Entry<String, Set<String>> entry : routesToProcess.entrySet()) {
+            String routeId = entry.getKey();
+            Set<String> markedStopsOnThisRoute = entry.getValue();
+            
+            Future<?> future = routeProcessingThreadPool.submit(() -> {
+                try {
+                    Processing processing = new Processing(transitData, startTimeSeconds);
+                    processing.processRoute(k, routeId, markedStopsOnThisRoute);
+                } catch (Exception e) {
+                    System.err.println("Error processing route " + routeId + ": " + e.getMessage());
+                }
+            });
+            
+            futures.add(future);
+        }
+        
+        for (Future<?> future : futures) {
+            try {
+                future.get();
+            } catch (Exception e) {
+                System.err.println("Error waiting for route processing task: " + e.getMessage());
+            }
+        }
+        
+        long endTime = System.currentTimeMillis();
+        System.out.println("Processed " + routesToProcess.size() + " routes in parallel: " + (endTime - startTime) + "ms");
+    }
+    
+    private void processRoutesSingleThreaded(int k, Map<String, Set<String>> routesToProcess) {
+        long startTime = System.currentTimeMillis();
+        
+        for (Map.Entry<String, Set<String>> entry : routesToProcess.entrySet()) {
+            String routeId = entry.getKey();
+            Set<String> markedStopsOnThisRoute = entry.getValue();
+            
+            Processing processing = new Processing(transitData, startTimeSeconds);
+            processing.processRoute(k, routeId, markedStopsOnThisRoute);
+        }
+        
+        long endTime = System.currentTimeMillis();
+        System.out.println("Processed " + routesToProcess.size() + " routes sequentially: " + (endTime - startTime) + "ms");
+    }
+    
+    private void shutdownThreadPool() {
+        if (routeProcessingThreadPool != null && !routeProcessingThreadPool.isShutdown()) {
+            routeProcessingThreadPool.shutdown();
+            try {
+                if (!routeProcessingThreadPool.awaitTermination(30, TimeUnit.SECONDS)) {
+                    System.err.println("Thread pool did not terminate gracefully, forcing shutdown");
+                    routeProcessingThreadPool.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                System.err.println("Interrupted while waiting for thread pool termination");
+                routeProcessingThreadPool.shutdownNow();
             }
         }
     }
