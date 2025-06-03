@@ -8,8 +8,8 @@ public class CreateGTFSTripsTable extends AbstractTableCreator {
                         trip_id TEXT PRIMARY KEY,
                         trip_headsign TEXT NOT NULL,
                         route_id TEXT NOT NULL,
-                        service_id TEXT NOT NULL,
-                        shape_id TEXT NOT NULL,
+                        service_id TEXT,
+                        shape_id TEXT,
                         FOREIGN KEY (route_id) REFERENCES routes(route_id)
                     );
                 """;

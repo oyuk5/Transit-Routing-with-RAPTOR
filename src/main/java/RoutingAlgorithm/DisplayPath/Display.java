@@ -17,7 +17,7 @@ public class Display extends BaseStructures {
         Coordinates endCoordinates,
         int finalWalkTimeSeconds) {
             ///*
-            System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+            System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
                 + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "

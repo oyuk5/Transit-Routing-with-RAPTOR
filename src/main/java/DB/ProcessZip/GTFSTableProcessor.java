@@ -20,21 +20,21 @@ public class GTFSTableProcessor  {
         String tableName = entryName.replace(".txt", "");
         totalProcessed++;
         
-        System.out.println("Processing file: " + entryName + " -> table: " + tableName);
+        System.err.println("Processing file: " + entryName + " -> table: " + tableName);
         
         if (requiredTables.contains(tableName)) {
-            System.out.println("Table " + tableName + " found in required tables, processing...");
+            System.err.println("Table " + tableName + " found in required tables, processing...");
             try {
                 dbFillTables.fillTable(tableName, reader);
                 successfulProcessed++;
-                System.out.println("Successfully processed table: " + tableName);
+                System.err.println("Successfully processed table: " + tableName);
             } catch (Exception e) {
                 System.err.println("Error processing table " + tableName + ": " + e.getMessage());
                 throw e;
             }
         } else {
-            System.out.println("Skipping table " + tableName + " (not in required tables)");
-            System.out.println("Required tables: " + requiredTables);
+            System.err.println("Skipping table " + tableName + " (not in required tables)");
+            System.err.println("Required tables: " + requiredTables);
         }
     }
 

@@ -7,7 +7,7 @@ public class CreateGTFSAgencyTable extends AbstractTableCreator {
                     CREATE TABLE IF NOT EXISTS agency (
                         agency_id TEXT PRIMARY KEY,
                         agency_name TEXT NOT NULL,
-                        agency_timezone TEXT NOT NULL,
+                        agency_timezone TEXT,
                         agency_lang TEXT
                     );
                 """;

@@ -79,6 +79,17 @@ public class CoordinatePath extends BaseStructures {
         } else {
 
             LinkedList<JourneySegment> path = pathReconstruction.reconstructPath(bestFinalStopId, roundForBestLastStop);
+            boolean onlyWalking = true;
+            for (JourneySegment segment : path){
+                if (!segment.isTransfer){
+                    onlyWalking = false;
+                    break;
+                }
+            }
+            if(onlyWalking){
+                return justWalk(startCoordinates, endCoordinates, bestArrivalTime, startTimeSeconds);
+            }
+            
             //printReconstructedPath(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop,endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
             return pathReconstruction.reconstructedPathResult(path, startCoordinates, startTimeSeconds, bestFinalStopId, arrivalTimeAtFinalStop, endCoordinates, bestArrivalTime, walkTimeFromBestFrinalStop);
         }
@@ -86,7 +97,7 @@ public class CoordinatePath extends BaseStructures {
 
     private RouteResult justWalk(Coordinates startCoordinates, Coordinates endCoordinates, int bestArrivalTime, int startTimeSeconds){
         TimeUtils timeUtils = new TimeUtils();
-        System.out.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+        System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
                 + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "

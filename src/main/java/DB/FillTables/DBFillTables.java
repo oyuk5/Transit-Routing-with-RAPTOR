@@ -35,7 +35,7 @@ public class DBFillTables {
 
 
             if (columnMapping.isEmpty()) {
-                System.out.println("No corresponding columns found for table " + tableName);
+                System.err.println("No corresponding columns found for table " + tableName);
                 return;
             }
            
