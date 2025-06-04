@@ -1,10 +1,14 @@
 package RoutingAlgorithm.Raptor;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.Set;
+
 import RoutingAlgorithm.DataModels.JourneySegment;
 import RoutingAlgorithm.DataModels.Records.Transfer;
 import RoutingAlgorithm.DataModels.TransitData;
-
-import java.util.*;
 
 public class TransfersHandler extends BaseStructures{
     private TransitData transitData;
@@ -47,11 +51,13 @@ public class TransfersHandler extends BaseStructures{
 
                 // Check if this transfer provides a better time
                 if (arrivalAtToStopViaTransfer < currentBestArrivalAtToStop) {
-                    earliestArrivalTimes.get(k).put(toStopId, arrivalAtToStopViaTransfer);
-                    predecessors.get(k).put(toStopId,
+                    // Use thread-safe methods to update shared data structures
+                    // This ensures consistency when transfers are applied after parallel route processing
+                    updateArrivalTime(k, toStopId, arrivalAtToStopViaTransfer);
+                    updatePredecessor(k, toStopId,
                             new JourneySegment(fromStopId, toStopId, null, true, arrivalAtToStopViaTransfer,
                                     arrivalAtFromStop));
-                    markedStops.computeIfAbsent(k, key -> new HashSet<>()).add(toStopId);
+                    addMarkedStop(k, toStopId);
 
                     if (processedInThisTransferPhase.add(toStopId)) {
                         stopsToCheck.offer(toStopId);
