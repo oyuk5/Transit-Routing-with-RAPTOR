@@ -112,7 +112,7 @@ public class DatabaseAdapterGUI {
     }
     public Coordinates getMaximumCoordinates() throws SQLException{
          // Implementation for getting stops from the database
-        String sqlRequest = "SELECT MAX(stop_lat) AS stop_lat, MAX(stop_lon)AS stop_lon FROM stops";
+        String sqlRequest = "SELECT MAX(stop_lat) AS stop_lat, MAX(stop_lon) AS stop_lon FROM stops";
         
         Coordinates coordinates = null;
         ResultSet rs = sql.getPreparedResultSet(sqlRequest);

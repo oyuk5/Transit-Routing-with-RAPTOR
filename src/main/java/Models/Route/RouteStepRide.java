@@ -1,9 +1,9 @@
 package Models.Route;
 
+import java.util.Map;
+
 import Models.Coordinates;
 import Models.Stop;
-
-import java.util.Map;
 
 public class RouteStepRide extends RouteStep {
 
@@ -17,7 +17,8 @@ public class RouteStepRide extends RouteStep {
     private RouteInfo routeInfo;
     private String trip_id;
 
-    public RouteStepRide(Coordinates to, int duration, String startTime, String arrivalStopName, RouteInfo routeInfo, String trip_id) {
+    public RouteStepRide(Coordinates to, int duration, String startTime, String arrivalStopName, RouteInfo routeInfo,
+            String trip_id) {
         this.to = to;
         this.duration = duration;
         this.startTime = startTime;
@@ -45,8 +46,7 @@ public class RouteStepRide extends RouteStep {
                 "duration", duration,
                 "startTime", startTime,
                 "stop", stopName,
-                "route", routeInfo.toJSON()
-        );
+                "route", routeInfo.toJSON());
     }
 
     @Override
@@ -59,7 +59,13 @@ public class RouteStepRide extends RouteStep {
         return to;
     }
 
-    public String getTripId(){
+    public String getTripId() {
         return trip_id;
     }
+
+    @Override
+    public int getDuration() {
+        return duration;
+    }
+
 }

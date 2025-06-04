@@ -1,73 +1,54 @@
 package RoutingAlgorithm.Utils;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
-import DB.DBManager;
-import DB.SQL;
 import Models.Coordinates;
 import Models.Stop;
+import RoutingAlgorithm.DataModels.TransitData;
 import RoutingAlgorithm.Utils.Distance.DistanceCalculator;
 import RoutingAlgorithm.Utils.Distance.MetersCalculator;
 import RoutingAlgorithm.Utils.Walk.Walk;
 import RoutingAlgorithm.Utils.Walk.WalkingMeters;
 
 public class FindStop {
-    private DBManager dbManager = new DBManager();
-    private SQL sql = new SQL();
-    public FindStop() {
-        this.sql = new SQL();
+    private TransitData transitData;
+    private DistanceCalculator distanceCalculator;
+    public FindStop(TransitData transitData) {
+        this.transitData = transitData;
+        
+
+        
     }
 
 
-    public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) throws Exception {
-        ArrayList<Stop> stops = new ArrayList<>();
-
-        String querry = """
-                SELECT *,
-       (6371000 * 2 *\s
-        ASIN(SQRT(
-            POW(SIN(RADIANS(stop_lat - ?) / 2), 2) +
-            COS(RADIANS(?)) * COS(RADIANS(stop_lat)) *
-            POW(SIN(RADIANS(stop_lon - ?) / 2), 2)
-        ))
-       ) AS distance
-FROM stops
-WHERE (6371000 * 2 *\s
-        ASIN(SQRT(
-            POW(SIN(RADIANS(stop_lat - ?) / 2), 2) +
-            COS(RADIANS(?)) * COS(RADIANS(stop_lat)) *
-            POW(SIN(RADIANS(stop_lon - ?) / 2), 2)
-        ))
-      ) <= ?
-ORDER BY distance ASC;
-
-                    """;
-
-        try (PreparedStatement stmt = sql.getPreparedSQL(querry)) {
-            stmt.setDouble(1, lat);
-            stmt.setDouble(2, lat);
-            stmt.setDouble(3, lon);
-            stmt.setDouble(4, lat);
-            stmt.setDouble(5, lat);
-            stmt.setDouble(6, lon);
-            stmt.setDouble(7, radiusMeters);
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                //System.err.println("query");
-                while (rs.next()) {
-                    Coordinates coordinates = new Coordinates(Double.parseDouble(rs.getString("stop_lat")), Double.parseDouble(rs.getString("stop_lon")));
-                    Stop stop = new Stop(rs.getString("stop_id"), rs.getString("stop_name"), coordinates);
-                    stops.add(stop);
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("SQL Error getting routes serving stops: " + e.getMessage());
-        }
-
-        return stops;
+    public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) {
+        List<Stop> nearbyStops = transitData.stoplist.stream()
+            .filter(stop -> {
+                MetersCalculator calculator = new MetersCalculator(
+                    lat, lon,
+                    stop.getCoordinates().getLatitude(), 
+                    stop.getCoordinates().getLongitude()
+                );
+                return calculator.getDistance() <= radiusMeters;
+            })
+            .sorted((stop1, stop2) -> {
+                MetersCalculator calc1 = new MetersCalculator(
+                    lat, lon,
+                    stop1.getCoordinates().getLatitude(), 
+                    stop1.getCoordinates().getLongitude()
+                );
+                MetersCalculator calc2 = new MetersCalculator(
+                    lat, lon,
+                    stop2.getCoordinates().getLatitude(), 
+                    stop2.getCoordinates().getLongitude()
+                );
+                return Double.compare(calc1.getDistance(), calc2.getDistance());
+            })
+            .collect(Collectors.toList());
+            
+        return new ArrayList<>(nearbyStops);
     }
 
     public double CalculateWalkToStop(Stop stop, double lat, double lon) {

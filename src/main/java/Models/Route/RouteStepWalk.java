@@ -1,8 +1,8 @@
 package Models.Route;
 
-import Models.Coordinates;
-
 import java.util.Map;
+
+import Models.Coordinates;
 
 public class RouteStepWalk extends RouteStep {
 
@@ -25,7 +25,7 @@ public class RouteStepWalk extends RouteStep {
         } catch (Exception e) {
             this.to = new Coordinates(0, 0);
         }
-        
+
         this.duration = duration;
         this.startTime = starTime;
     }
@@ -37,17 +37,21 @@ public class RouteStepWalk extends RouteStep {
                 "mode", mode,
                 "to", to.toJSON(),
                 "duration", duration,
-                "startTime", startTime
-        );
+                "startTime", startTime);
     }
 
     @Override
     public String getMode() {
         return mode;
     }
-    
+
     @Override
     public Coordinates getTo() {
         return to;
+    }
+
+    @Override
+    public int getDuration() {
+        return duration;
     }
 }
