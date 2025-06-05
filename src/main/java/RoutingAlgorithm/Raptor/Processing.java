@@ -1,11 +1,13 @@
 package RoutingAlgorithm.Raptor;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+
 import RoutingAlgorithm.DataModels.JourneySegment;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Trip;
 import RoutingAlgorithm.DataModels.TransitData;
-
-import java.util.*;
 
 public class Processing extends BaseStructures{
     private int startTimeSeconds;
@@ -68,8 +70,8 @@ public class Processing extends BaseStructures{
                         if (arrivalTimeAtStopByTrip >= actualVehicleDepartureTimeFromBoardingStop &&
                                 arrivalTimeAtStopByTrip >= startTimeSeconds) {
 
-                            earliestArrivalTimes.get(k).put(stopId, arrivalTimeAtStopByTrip);
-                            markedStops.computeIfAbsent(k, key -> new HashSet<>()).add(stopId);
+                            updateArrivalTime(k, stopId, arrivalTimeAtStopByTrip);
+                            addMarkedStop(k, stopId);
 
                             JourneySegment pred = new JourneySegment(
                                     currentBoardingStopId,
@@ -79,7 +81,7 @@ public class Processing extends BaseStructures{
                                     arrivalTimeAtStopByTrip,
                                     actualVehicleDepartureTimeFromBoardingStop);
 
-                            predecessors.computeIfAbsent(k, key -> new HashMap<>()).put(stopId, pred);
+                            updatePredecessor(k, stopId, pred);
                         }
                     }
                 }

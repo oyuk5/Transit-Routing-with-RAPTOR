@@ -13,6 +13,7 @@ import DB.SQL;
 import GUI.SubPanels.ActionPanels.StopsActionPanel;
 import Models.Stop;
 import Models.Coordinates;
+import RoutingAlgorithm.DataModels.FootpathTransfersGenerator;
 import RoutingAlgorithm.DataModels.Records.StopData;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Transfer;
@@ -82,9 +83,9 @@ public class TransitData {
         try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 stops.add(new StopData(
-                    rs.getString("stop_id"),
-                    rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon")
+                        rs.getString("stop_id"),
+                        rs.getDouble("stop_lat"),
+                        rs.getDouble("stop_lon")
                 ));
             }
         } catch (Exception e) {
@@ -176,7 +177,7 @@ public class TransitData {
 
 
     static public void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
-            Map<String, String> tripIdToRouteIdMap) {
+                                                      Map<String, String> tripIdToRouteIdMap) {
         tripsMapById.clear();
         routeToTripsMap.clear();
         for (Map.Entry<String, List<StopTime>> entry : stopTimesByTripIdMap.entrySet()) {

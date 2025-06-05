@@ -16,7 +16,9 @@ public class GTFSTableProcessor  {
     public GTFSTableProcessor(ArrayList<String> requiredTables) {
         this.requiredTables = requiredTables;
         this.dbFillTables = new DBFillTables();
-    }    public void process(String entryName, BufferedReader reader) throws IOException, SQLException {
+    }
+    
+    public void process(String entryName, BufferedReader reader) throws IOException, SQLException {
         String tableName = entryName.replace(".txt", "");
         totalProcessed++;
         
@@ -29,13 +31,32 @@ public class GTFSTableProcessor  {
                 successfulProcessed++;
                 System.err.println("Successfully processed table: " + tableName);
             } catch (Exception e) {
-                System.err.println("Error processing table " + tableName + ": " + e.getMessage());
-                throw e;
+                System.err.println(" ERROR processing table " + tableName + ": " + e.getMessage());
+                e.printStackTrace();
+                
+                // Don't throw exception for optional tables like shapes or transfers
+                if (isOptionalTable(tableName)) {
+                    System.err.println("Table " + tableName + " is optional, continuing...");
+                } else {
+                    throw e; // Re-throw for required tables
+                }
             }
         } else {
             System.err.println("Skipping table " + tableName + " (not in required tables)");
             System.err.println("Required tables: " + requiredTables);
         }
+    }
+    
+    /**
+     * Check if a table is optional in GTFS specification
+     */
+    private boolean isOptionalTable(String tableName) {
+        return tableName.equals("shapes") || 
+               tableName.equals("transfers") || 
+               tableName.equals("calendar_dates") ||
+               tableName.equals("fare_attributes") ||
+               tableName.equals("fare_rules") ||
+               tableName.equals("frequencies");
     }
 
     public int getTotalProcessed() {

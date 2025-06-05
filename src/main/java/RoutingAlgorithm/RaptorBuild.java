@@ -46,7 +46,5 @@ public class RaptorBuild {
         BaseStructures baseStructures = new BaseStructures();
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         return displayPath.getCoordinatePath().pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
-        
     }
-
 }
