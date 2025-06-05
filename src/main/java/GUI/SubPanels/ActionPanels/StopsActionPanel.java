@@ -57,7 +57,7 @@ public class StopsActionPanel extends ActionPanel {
         List<String> stopNames = new ArrayList<>();
         for (Stop stop : stops) {
             if (!stopNames.contains(stop.getName())) {
-                stopNames.add(stop.getName());
+                stopNames.add(stop.getName()+"(id="+ stop.getStopId() + ")");
             }
             
         }
@@ -94,23 +94,21 @@ public class StopsActionPanel extends ActionPanel {
         toggleButton.addActionListener(e -> {
             
 
-            List<Stop> chosenStops = new ArrayList<>();
+            Stop chosenStop = null;
             String input = ((String) stopComboBox.getEditor().getItem()).trim();
             for (Stop stop : stops) {
-                if (stop.getName().toLowerCase().equals(input.toLowerCase())) {
-                    chosenStops.add(stop);
+                if (input.toLowerCase().equals(stop.getName()+"(id="+ stop.getStopId() + ")")) {
+                    chosenStop = stop;
+                    break;
                 }
             }
 
-            if (!chosenStops.isEmpty()) {
-                for (Stop stop : chosenStops) {
-                    System.out.println("Toggle stop: " + stop);
-                }
+            if (!(chosenStop == null)) {
+                toggle(chosenStop);
             } else {
                 System.out.println("Not found: " + input);
             }
         });
-
         
         add(toggleButton);
         add(Box.createVerticalStrut(20));
@@ -151,6 +149,12 @@ public class StopsActionPanel extends ActionPanel {
 
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<JXMapViewer>(painters);
         mapViewer.setOverlayPainter(painter);
+    }
+
+
+    public void toggle(Stop stop){
+        System.out.println("Toggle stop: " + stop);
+        
     }
 
 }

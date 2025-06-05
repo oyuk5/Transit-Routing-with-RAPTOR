@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
 
+import DB.DBManager;
 import DB.ProcessZip.ZipToDatabase;
 import Models.Coordinates;
 import RoutingAlgorithm.RaptorBuild;
@@ -15,36 +16,28 @@ public class Analysis {
 
     private static final String zipFilePath = "gtfs.zip";
 
-    private static Model model;
-    private static Coordinates minPoint, maxPoint;
-    private static AnalysisDatabaseAdapter database;
-    private static RaptorBuild algorithm;
-    private static RandomPointStrategy strategy;
-
-
-    private static void load(){
+    private static RaptorBuild load(){
+        RaptorBuild algorithm;
         try {
+            DBManager db = new DBManager();
+            db.clearDataInAllTables();
             ZipToDatabase zipToDatabase = new ZipToDatabase(zipFilePath);
             algorithm = new RaptorBuild();
         } catch (Exception e) {
             System.err.println("Problem loading datatbase");
-            return;
+            return null;
         }
         System.err.println("Database loaded succesfully");
+        return algorithm;
     }
     
     public static void main(String[] args) {
         
-        load();
-        try {
-            algorithm = new RaptorBuild();
-        } catch (Exception e) {
-            System.err.println("Transit data not build");
-            return;
-        }
+        RaptorBuild algorithm = load();
         System.err.println("Transit data built");
-
-        database = new AnalysisDatabaseAdapter();
+        Analysis an = new Analysis();
+        AnalysisDatabaseAdapter database = new AnalysisDatabaseAdapter();
+        Coordinates minPoint, maxPoint;
 
         try {
             minPoint = database.getMinimumCoordinates();
@@ -57,10 +50,14 @@ public class Analysis {
 
 
         //changeable aspect
-        strategy = new NormalRandomStrategy(minPoint, maxPoint);
-        int n = 100;
+        RandomPointStrategy strategy = new NormalRandomStrategy(minPoint, maxPoint);
+        an.run(algorithm, strategy, 10000);
+    }
 
-        model = new Model(algorithm, strategy, database);
+    public void run(RaptorBuild algorithm, RandomPointStrategy strategy, int n){
+        
+        AnalysisDatabaseAdapter database = new AnalysisDatabaseAdapter();
+        Model model = new Model(algorithm, strategy, database);
         HashMap<String, Integer> result = model.countStopUsage(n);
         
         Map<String, Integer> sortedMap = result.entrySet()
