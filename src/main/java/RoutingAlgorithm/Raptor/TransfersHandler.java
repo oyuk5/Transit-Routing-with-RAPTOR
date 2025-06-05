@@ -7,11 +7,6 @@ import RoutingAlgorithm.DataModels.TransitData;
 import java.util.*;
 
 public class TransfersHandler extends BaseStructures{
-    private TransitData transitData;
-
-    public TransfersHandler(TransitData transitData) {
-        this.transitData = transitData;
-    }
 
     public void applyTransfers(int k) {
         Set<String> initialTransferCandidates = new HashSet<>(markedStops.getOrDefault(k - 1, Collections.emptySet()));
@@ -32,7 +27,7 @@ public class TransfersHandler extends BaseStructures{
             if (arrivalAtFromStop == INFINITY) {
                 continue;
             }
-            Set<Transfer> possibleTransfers = transitData.footpathGraph.getOrDefault(fromStopId,
+            Set<Transfer> possibleTransfers = TransitData.footpathGraph.getOrDefault(fromStopId,
                     Collections.emptySet());
             // Query possible transfers from this stop
             for (Transfer transfer : possibleTransfers) {

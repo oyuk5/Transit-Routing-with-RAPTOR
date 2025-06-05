@@ -15,14 +15,12 @@ public class RaptorAlgorithm extends BaseStructures {
 
     private TimeUtils timeUtils = new TimeUtils();
     private RaptorHeleperMethods raptorHelperMethods;
-    private TransitData transitData;
     private int startTimeSeconds = 0;
     private TransfersHandler transfersHandler;
 
-    public RaptorAlgorithm( TransitData transitData) {
-        this.transitData = transitData;
-        this.raptorHelperMethods = new RaptorHeleperMethods(transitData);
-        this.transfersHandler = new TransfersHandler(transitData);
+    public RaptorAlgorithm() {
+        this.raptorHelperMethods = new RaptorHeleperMethods();
+        this.transfersHandler = new TransfersHandler();
     }
 
     public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {
@@ -60,7 +58,7 @@ public class RaptorAlgorithm extends BaseStructures {
                 String routeId = entry.getKey();
                 // Pass the stops ON THIS ROUTE that were marked in k-1
                 Set<String> markedStopsOnThisRoute = entry.getValue();
-                Processing processing = new Processing(transitData, startTimeSeconds);
+                Processing processing = new Processing(startTimeSeconds);
                 processing.processRoute(k, routeId, markedStopsOnThisRoute);
             }
             System.err.println("Finished processing trips for round " + k + ". Stops updated by trips: "
@@ -81,11 +79,11 @@ public class RaptorAlgorithm extends BaseStructures {
 
     private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         Map<String, Integer> initialTimes = new HashMap<>();
-        System.err.println(transitData.allStopIds.size() + " stops found in transit data");
+        System.err.println(TransitData.allStopIds.size() + " stops found in transit data");
 
 
         // Pre-populate all stops with INFINITY time
-        for (String stopId : transitData.allStopIds) {
+        for (String stopId : TransitData.allStopIds) {
             initialTimes.put(stopId, INFINITY);
         }
 

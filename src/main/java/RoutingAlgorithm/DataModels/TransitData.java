@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 import DB.SQL;
+import GUI.SubPanels.ActionPanels.StopsActionPanel;
 import Models.Stop;
 import Models.Coordinates;
 import RoutingAlgorithm.DataModels.Records.StopData;
@@ -19,28 +20,30 @@ import RoutingAlgorithm.DataModels.Records.Trip;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class TransitData {
-    public Map<String, Set<String>> routesServingStops;
-    public Set<String> allStopIds;
-    public Map<String, Trip> tripsMapById;
-    public Map<String, List<Trip>> routeToTripsMap;
-    public Map<String, Set<Transfer>> footpathGraph;
-    public List<Stop> stoplist;
-    private TimeUtils timeUtils = new TimeUtils();
+    public static Map<String, Set<String>> routesServingStops;
+    public static Set<String> allStopIds;
+    public static Map<String, Trip> tripsMapById;
+    public static Map<String, List<Trip>> routeToTripsMap;
+    public static Map<String, Set<Transfer>> footpathGraph;
+    static public List<Stop> stoplist;
+    static public List<StopData> stopsData;
+    private static TimeUtils timeUtils = new TimeUtils();
 
     private FootpathTransfersGenerator footpathTransfersGenerator;
 
-    private SQL sql;
+    private static SQL sql;
 
-    public TransitData() {
+    public void initialize() {
         this.sql = new SQL();
         this.routesServingStops = new HashMap<>();
         this.allStopIds = new HashSet<>();
         this.tripsMapById = new HashMap<>();
         this.routeToTripsMap = new HashMap<>();
         this.footpathTransfersGenerator = new FootpathTransfersGenerator();
+        StopsActionPanel.chosenStops = new ArrayList<>();
 
         stoplist = loadStops();
-        List<StopData> stopsData = loadStopsData();
+        stopsData = loadStopsData();
         for (StopData stop : stopsData) {
             allStopIds.add(stop.id());
         }
@@ -51,7 +54,6 @@ public class TransitData {
         Map<String, List<StopTime>> stopTimesByTripIdMap = loadStopTimesGroupedByTrip();
         Map<String, String> tripIdToRouteIdMap = loadTripToRouteMapping();
         loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
-
     }
 
     private List<Stop> loadStops() {
@@ -59,13 +61,14 @@ public class TransitData {
         String querry = "SELECT stop_id, stop_name, stop_lat, stop_lon FROM stops";
         try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
-                stops.add(new Stop(
-                    rs.getString("stop_id"),
-                    rs.getString("stop_name"),
-                    new Coordinates(
-                    rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon"))
-                ));
+                Stop newStop = new Stop(
+                        rs.getString("stop_id"),
+                        rs.getString("stop_name"),
+                        new Coordinates(
+                                rs.getDouble("stop_lat"),
+                                rs.getDouble("stop_lon"))
+                );
+                stops.add(newStop);
             }
         } catch (Exception e) {
             System.err.println("Error loading stops: " + e.getMessage());
@@ -90,33 +93,40 @@ public class TransitData {
         return stops;
     }
 
-    private void loadRoutesServingStops() {
+    static public void loadRoutesServingStops() {
         String querry = "SELECT DISTINCT t.route_id, st.stop_id " +
                 "FROM stop_times st JOIN trips t ON st.trip_id = t.trip_id ";
         try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 String routeId = rs.getString("route_id");
                 String stopId = rs.getString("stop_id");
-                routesServingStops.computeIfAbsent(stopId, k -> new HashSet<>()).add(routeId);
+
+                if(!checkIfChosenStopsContain(stopId)) {
+                    routesServingStops.computeIfAbsent(stopId, k -> new HashSet<>()).add(routeId);
+                }
             }
         } catch (Exception e) {
             System.err.println("Error fetching routes serving stops: " + e.getMessage());
         }
     }
 
-    private Map<String, List<StopTime>> loadStopTimesGroupedByTrip()  {
+    static public Map<String, List<StopTime>> loadStopTimesGroupedByTrip()  {
         Map<String, List<StopTime>> stopTimesByTrip = new HashMap<>();
         String querry = "SELECT trip_id, arrival_time, departure_time, stop_id, stop_sequence " +
                 "FROM stop_times ORDER BY trip_id, stop_sequence";
         try (ResultSet rs = sql.getPreparedResultSet(querry)) {
             while (rs.next()) {
                 String tripId = rs.getString("trip_id");
-                stopTimesByTrip.computeIfAbsent(tripId, k -> new LinkedList<>())
-                        .add(new StopTime(
-                                rs.getString("stop_id"),
-                                timeUtils.timeToSeconds(rs.getString("arrival_time")),
-                                timeUtils.timeToSeconds(rs.getString("departure_time")),
-                                rs.getInt("stop_sequence")));
+                String stopId = rs.getString("stop_id");
+
+                if(!checkIfChosenStopsContain(stopId)) {
+                    stopTimesByTrip.computeIfAbsent(tripId, k -> new LinkedList<>())
+                            .add(new StopTime(
+                                    stopId,
+                                    timeUtils.timeToSeconds(rs.getString("arrival_time")),
+                                    timeUtils.timeToSeconds(rs.getString("departure_time")),
+                                    rs.getInt("stop_sequence")));
+                }
             }
         }
         catch (Exception e) {
@@ -125,22 +135,50 @@ public class TransitData {
         return stopTimesByTrip;
     }
 
-    private Map<String, String> loadTripToRouteMapping() {
+    static public Map<String, String> loadTripToRouteMapping() {
         Map<String, String> tripRouteMap = new HashMap<>();
-        String querry = "SELECT trip_id, route_id FROM trips";
-        try (ResultSet rs = sql.getPreparedResultSet(querry)) {
+
+        String query = "SELECT t.trip_id, t.route_id, st.stop_id FROM trips t " +
+                "JOIN stop_times st ON t.trip_id = st.trip_id";
+
+        try (ResultSet rs = sql.getPreparedResultSet(query)) {
+            Map<String, String> tripToRoute = new HashMap<>();
+            Map<String, Set<String>> tripToStops = new HashMap<>();
+
             while (rs.next()) {
-                tripRouteMap.put(rs.getString("trip_id"), rs.getString("route_id"));
+                String tripId = rs.getString("trip_id");
+                String routeId = rs.getString("route_id");
+                String stopId = rs.getString("stop_id");
+
+                tripToRoute.put(tripId, routeId);
+                tripToStops.computeIfAbsent(tripId, k -> new HashSet<>()).add(stopId);
             }
-        }
-        catch (Exception e) {
+
+            for (String tripId : tripToStops.keySet()) {
+                Set<String> stopIds = tripToStops.get(tripId);
+
+                boolean containsClosedStop = stopIds.stream()
+                        .anyMatch(TransitData::checkIfChosenStopsContain);
+
+                if (!containsClosedStop) {
+                    tripRouteMap.put(tripId, tripToRoute.get(tripId));
+                } else {
+                    System.out.println("Trip " + tripId + " ignored due to closed stop");
+                }
+            }
+
+        } catch (Exception e) {
             System.err.println("Error loading trip to route mapping: " + e.getMessage());
         }
+
         return tripRouteMap;
     }
 
-    private void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
+
+    static public void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
             Map<String, String> tripIdToRouteIdMap) {
+        tripsMapById.clear();
+        routeToTripsMap.clear();
         for (Map.Entry<String, List<StopTime>> entry : stopTimesByTripIdMap.entrySet()) {
             String tripId = entry.getKey();
             List<StopTime> stopTimes = entry.getValue();
@@ -149,6 +187,17 @@ public class TransitData {
             tripsMapById.put(tripId, trip);
             routeToTripsMap.computeIfAbsent(routeId, k -> new ArrayList<>()).add(trip);
         }
+    }
+
+    static private boolean checkIfChosenStopsContain(String stopId) {
+        boolean contains = false;
+        for (Stop stop : StopsActionPanel.chosenStops) {
+            if (stop.getStopId().equals(stopId)) {
+                contains = true;
+                break;
+            }
+        }
+        return contains;
     }
 
 }

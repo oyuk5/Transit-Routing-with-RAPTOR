@@ -8,16 +8,14 @@ import RoutingAlgorithm.DataModels.TransitData;
 import java.util.*;
 
 public class Processing extends BaseStructures{
-    private TransitData transitData;
     private int startTimeSeconds;
 
-    public Processing(TransitData transitData, int startTimeSeconds) {
-        this.transitData = transitData;
+    public Processing(int startTimeSeconds) {
         this.startTimeSeconds = startTimeSeconds;
     }
 
     public void processRoute(int k, String routeId, Set<String> markedStopsOnRoute) {
-        List<Trip> tripsOnRoute = transitData.routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
+        List<Trip> tripsOnRoute = TransitData.routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
         if (tripsOnRoute.isEmpty()) {
             return;
         }
