@@ -27,7 +27,6 @@ public class ZipToDatabase extends SQL {
             throw new SQLException("Error processing GTFS zip file: " + zipFilePath, e);
         }
     }    private void processZip(ZipInputStream zis) throws IOException, SQLException {
-        System.err.println("Starting transaction...");
         
         try {
             conn.setAutoCommit(false);
@@ -36,20 +35,23 @@ public class ZipToDatabase extends SQL {
             GTFSTableProcessor processor = new GTFSTableProcessor(tableNames);
             ZipReader zipReader = new ZipReader();
 
+            long startTime = System.currentTimeMillis();
             zipReader.processZipEntries(zis, processor);
+            long endTime = System.currentTimeMillis();
             
-            System.err.println("Processed " + processor.getSuccessfulProcessed() + 
+            System.out.println("GTFS files processed in parallel: " + (endTime - startTime) + "ms");
+            System.out.println("Processed " + processor.getSuccessfulProcessed() + 
                              " out of " + processor.getTotalProcessed() + " files");
             
             conn.commit();
-            System.err.println("Transaction committed successfully");
+            System.out.println("Transaction committed successfully");
             
         } catch (Exception e) {
             System.err.println("Error during ZIP processing: " + e.getMessage());
             e.printStackTrace();
             try {
                 conn.rollback();
-                System.err.println("Transaction rolled back");
+                System.out.println("Transaction rolled back");
             } catch (SQLException rollbackEx) {
                 System.err.println("Failed to rollback: " + rollbackEx.getMessage());
                 e.addSuppressed(rollbackEx);
