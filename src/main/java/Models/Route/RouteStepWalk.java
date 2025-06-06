@@ -39,6 +39,13 @@ public class RouteStepWalk extends RouteStep {
                 "duration", duration,
                 "startTime", startTime);
     }
+    public String toString() {
+        return (
+                "mode: " + mode + 
+                ", to: " + to + 
+                ", duration: " + duration +
+                ", startTime: " + startTime);
+    }
 
     @Override
     public String getMode() {

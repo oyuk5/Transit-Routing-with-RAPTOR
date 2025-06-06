@@ -30,4 +30,13 @@ public class RouteResult {
     public List<RouteStep> getList(){
         return steps;
     }
+
+
+    public String toString(){
+        String result = "";
+        for (int i = 0; i < steps.size(); i++) {
+            result += steps.get(i).toString() + "\n";
+        }
+        return result;
+    }
 }

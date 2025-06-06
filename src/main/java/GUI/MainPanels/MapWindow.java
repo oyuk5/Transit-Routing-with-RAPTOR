@@ -27,6 +27,7 @@ import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.PanMouseInputListenerWithLimits;
 import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
 import Models.Coordinates;
+import RoutingAlgorithm.RaptorBuild;
 
 public class MapWindow
 {
@@ -50,6 +51,15 @@ public class MapWindow
 
         DatabaseAdapterGUI databaseAdapter = new DatabaseAdapterGUI();
         mediator.setDatabase(databaseAdapter);
+
+        try {
+            mediator.setRaptorBuild(new RaptorBuild());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(mapViewer,
+                "Error loading data to local memory",
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
+        }
 
         if(isOnline){
             Coordinates minCoord = null, maxCoord = null;

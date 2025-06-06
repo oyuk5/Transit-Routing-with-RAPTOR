@@ -10,6 +10,7 @@ import java.util.List;
 
 import javax.swing.text.JTextComponent;
 
+import RoutingAlgorithm.RaptorBuild;
 import RoutingAlgorithm.DataModels.FootpathTransfersGenerator;
 import RoutingAlgorithm.DataModels.Records.StopData;
 import RoutingAlgorithm.DataModels.Records.StopTime;
@@ -31,9 +32,11 @@ public class StopsActionPanel extends ActionPanel {
     List<String> stopNames;
     JComboBox<String> stopComboBox;
     private JPanel chosenStopsPanel;
+    private RaptorBuild finder;
 
     public StopsActionPanel(MediatorGUI mediator) {
         super(mediator);
+        finder = getMediator().getRaptorBuild();
     }
 
     @Override
@@ -86,7 +89,7 @@ public class StopsActionPanel extends ActionPanel {
         add(Box.createVerticalStrut(20));
 
         // Button to simulate search
-        JButton toggleButton = new JButton("Toggle");
+        JButton toggleButton = new JButton("Remove");
         toggleButton.addActionListener(e -> {
             String input = ((String) stopComboBox.getEditor().getItem()).trim();
             for (Stop stop : stops) {
@@ -96,21 +99,11 @@ public class StopsActionPanel extends ActionPanel {
             }
 
             if (!chosenStops.isEmpty()) {
-                for (Stop stop : chosenStops) {
-                    LoadComboBox(stops, chosenStops);
-                    refreshChosenStopsPanel(stops);
-                    TransitData.stoplist.remove(stop);
-                    StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
-                    TransitData.stopsData.remove(stopData);
-                    TransitData.allStopIds.remove(stop.getStopId());
-                    TransitData.loadRoutesServingStops();
-                    FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
-                    TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
-                    Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
-                    Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
-                    TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
-                    System.out.println("Toggle stop: " + stop);
-                }
+                LoadComboBox(stops, chosenStops);
+                refreshChosenStopsPanel(stops);
+
+                finder.closeStops(new HashSet<>(chosenStops), false);
+                System.out.println("Stops closed: " + input);
             } else {
                 System.out.println("Not found: " + input);
             }
@@ -189,25 +182,8 @@ public class StopsActionPanel extends ActionPanel {
                 chosenStops.removeIf(stop -> stop.getName().toLowerCase().equals(closedStopName.toLowerCase()));
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
-                for (Stop stop : stops) {
-                    if (stop.getName().equalsIgnoreCase(closedStopName)) {
-                        TransitData.stoplist.add(stop);
-                        StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
-                        TransitData.stopsData.add(stopData);
-                        TransitData.allStopIds.add(stop.getStopId());
-
-                        TransitData.loadRoutesServingStops();
-                        FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
-                        TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
-
-                        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
-                        Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
-                        TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
-
-                        System.out.println("Reopened stop: " + stop);
-                        break;
-                    }
-                }
+                finder.openStops(new HashSet<>(chosenStops), closedStopName, false);
+                System.out.println("Reopened stops: " + closedStopName);
             });
 
             tile.add(nameLabel);

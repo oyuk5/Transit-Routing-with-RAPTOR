@@ -24,4 +24,13 @@ public class RouteInfo {
                 "headSign", headSign
         );
     }
+
+    public  String toString() {
+        return (
+                "operator" + operator 
+                + ", shortName" + shortName
+                + ", longName" + longName
+                + ", headSign" + headSign
+        );
+    }
 }

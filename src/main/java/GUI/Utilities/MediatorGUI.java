@@ -35,4 +35,12 @@ public class MediatorGUI {
         return databaseAdapter;
     }
 
+    public void setRaptorBuild(RaptorBuild raptorBuild) {
+        this.raptorBuild = raptorBuild;
+    }
+
+    public RaptorBuild getRaptorBuild() {
+        return raptorBuild;
+    }
+
 }

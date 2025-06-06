@@ -2,11 +2,16 @@ package RoutingAlgorithm;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Stop;
+import RoutingAlgorithm.DataModels.FootpathTransfersGenerator;
 import RoutingAlgorithm.DataModels.TransitData;
+import RoutingAlgorithm.DataModels.Records.StopData;
+import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DisplayPath.Display;
 import RoutingAlgorithm.Raptor.BaseStructures;
 import RoutingAlgorithm.Raptor.RaptorAlgorithm;
@@ -47,4 +52,41 @@ public class RaptorBuild {
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         return displayPath.getCoordinatePath().pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
     }
+
+
+    public void closeStops(Set<Stop> chosenStops, boolean withRoutes){
+        for (Stop stop : chosenStops) {
+                TransitData.stoplist.remove(stop);
+                StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
+                TransitData.stopsData.remove(stopData);
+                TransitData.allStopIds.remove(stop.getStopId());
+                
+        }
+        TransitData.loadRoutesServingStops();
+        FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
+        TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
+        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
+        
+        Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
+        TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
+    }
+
+     public void openStops(Set<Stop> stops, String closedStopName, boolean withRoutes){
+        for (Stop stop : stops) {
+            if (stop.getName().equalsIgnoreCase(closedStopName)) {
+                TransitData.stoplist.add(stop);
+                StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
+                TransitData.stopsData.add(stopData);
+                TransitData.allStopIds.add(stop.getStopId());  
+            }
+        }
+        TransitData.loadRoutesServingStops();
+        FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
+        TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
+        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
+        Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
+        TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
+
+    }
+    
 }

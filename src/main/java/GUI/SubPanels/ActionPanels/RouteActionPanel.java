@@ -31,11 +31,7 @@ public class RouteActionPanel extends ActionPanel {
 
     public RouteActionPanel(MediatorGUI mediator) {
         super(mediator);
-        try {
-            finder = new RaptorBuild();
-        } catch (Exception e) {
-            showError("Failed to initialize route finder: " + e.getMessage());
-        }
+        finder = mediator.getRaptorBuild();
     }
 
     @Override
@@ -113,6 +109,7 @@ public class RouteActionPanel extends ActionPanel {
         try {
            
             RouteResult result = finder.run(start, end, departureTime);
+            System.out.println(result.toString());
             drawRoute(start, result);
         } catch (Exception e) {
             showError("Error planning route: " + e.getMessage());
