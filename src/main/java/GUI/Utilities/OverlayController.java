@@ -1,5 +1,6 @@
 package GUI.Utilities;
 
+import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,13 +14,22 @@ import org.jxmapviewer.viewer.WaypointPainter;
 
 public class OverlayController {
 
+    public class NullPainter implements Painter<JXMapViewer> {
+
+        @Override
+        public void paint(Graphics2D g, JXMapViewer object, int width, int height) {
+            
+        }
+    }
+
     private Map<String, Waypoint> waypointDictionary ;
-    private Painter additionalPainter = null;
+    private Painter additionalPainter;
     private MediatorGUI mediator;
 
     public OverlayController(MediatorGUI mediator){
         this.mediator = mediator;
         waypointDictionary = new HashMap<>();
+        additionalPainter = new NullPainter();
     }
 
 
@@ -44,7 +54,7 @@ public class OverlayController {
 
     public void clearOverlayPainter(){
         waypointDictionary.clear();
-        additionalPainter = null;
+        additionalPainter = new NullPainter();
         updateOverlayPainter();
     }
 

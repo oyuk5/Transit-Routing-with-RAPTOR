@@ -56,7 +56,7 @@ public class RouteActionPanel extends ActionPanel {
         startLabel.setAlignmentX(LEFT_ALIGNMENT);
         routePanel.add(startLabel);
 
-        ChooseCoordinatePanel startCoordinatePanel = new ChooseCoordinatePanel(getMediator());
+        ChooseCoordinatePanel startCoordinatePanel = new ChooseCoordinatePanel(getMediator(), "start");
         routePanel.add(startCoordinatePanel);
 
         routePanel.add(Box.createVerticalStrut(20));
@@ -65,7 +65,7 @@ public class RouteActionPanel extends ActionPanel {
         endLabel.setAlignmentX(LEFT_ALIGNMENT);
         routePanel.add(endLabel);
 
-        ChooseCoordinatePanel endCoordinatePanel = new ChooseCoordinatePanel(getMediator());
+        ChooseCoordinatePanel endCoordinatePanel = new ChooseCoordinatePanel(getMediator(), "end");
         routePanel.add(endCoordinatePanel);
 
         add(Box.createVerticalStrut(10)); // spacing

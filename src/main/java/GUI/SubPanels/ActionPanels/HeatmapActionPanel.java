@@ -28,7 +28,7 @@ public class HeatmapActionPanel extends ActionPanel {
         startLabel.setAlignmentX(LEFT_ALIGNMENT);
         add(startLabel);
 
-        ChooseCoordinatePanel coordinatePanel = new ChooseCoordinatePanel(getMediator());
+        ChooseCoordinatePanel coordinatePanel = new ChooseCoordinatePanel(getMediator(), "startHeatmap");
         add(coordinatePanel);
 
         add(Box.createVerticalStrut(30));

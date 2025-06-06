@@ -21,9 +21,11 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
     private JTextField textFieldLon;
     private JTextField textFieldLat;
     private MediatorGUI mediator;
+    private String name;
 
-    public ChooseCoordinatePanel(MediatorGUI mediator) {
+    public ChooseCoordinatePanel(MediatorGUI mediator, String name) {
         this.mediator = mediator;
+        this.name = name;
         initComponents();
     }
 
@@ -72,7 +74,9 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
         add(button);
     }
 
-
+    public String getNameListener(){
+        return name;
+    }
 
     public Coordinates getCoordinates() {
         // TODO: insert check for existance and for being float

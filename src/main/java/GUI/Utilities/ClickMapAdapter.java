@@ -4,42 +4,37 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
 
 import GUI.MainPanels.MapWindow;
 import Models.Coordinates;
 
 public class ClickMapAdapter extends MouseAdapter {
-    private JXMapViewer mapViewer;
     private MapClickListener mapClickListener = null;
-    private MapWindow mapWindow;
-    private boolean isSettingStart = true;  
+    private MediatorGUI mediator;
 
-    public ClickMapAdapter(JXMapViewer mapViewer) {
-        this.mapViewer = mapViewer;
-    }
-
-    public void setMapWindow(MapWindow mapWindow) {
-        this.mapWindow = mapWindow;
+    public ClickMapAdapter(MediatorGUI mediator) {
+        this.mediator = mediator;
     }
 
     @Override
     public void mouseClicked(MouseEvent e) {
         if (e.getButton() == MouseEvent.BUTTON3) { 
+            
+            JXMapViewer mapViewer = mediator.getMapViewer();
             GeoPosition geoPosition = mapViewer.convertPointToGeoPosition(e.getPoint());
             
-            if (mapWindow != null) {
-                mapWindow.updateWaypoint(geoPosition, isSettingStart);
-                isSettingStart = !isSettingStart; 
-            }
+            if (mapViewer != null) {
+                if (mapClickListener != null) {
+                    double latitude = geoPosition.getLatitude();
+                    double longitude = geoPosition.getLongitude();
 
-            if (mapClickListener != null) {
-                double latitude = geoPosition.getLatitude();
-                double longitude = geoPosition.getLongitude();
-
-                Coordinates coordinates = new Coordinates(latitude, longitude);
-                mapClickListener.recieveCoordinates(coordinates);
-                removeMapClickListener();
+                    Coordinates coordinates = new Coordinates(latitude, longitude);
+                    mapClickListener.recieveCoordinates(coordinates);
+                    drawWaypoint(coordinates, mapClickListener.getNameListener());
+                    removeMapClickListener();
+                }
             }
             removeMapClickListener();
         }
@@ -51,5 +46,9 @@ public class ClickMapAdapter extends MouseAdapter {
 
     public void removeMapClickListener() {
         this.mapClickListener = null;
+    }
+
+    private void drawWaypoint(Coordinates coordinate, String name){
+        mediator.getController().addWaypoint(name, new DefaultWaypoint(coordinate.getLatitude(), coordinate.getLongitude()));
     }
 }

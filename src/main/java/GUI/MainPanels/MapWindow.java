@@ -117,9 +117,8 @@ public class MapWindow
         }
         
 
-        ClickMapAdapter cma = new ClickMapAdapter(mapViewer);
+        ClickMapAdapter cma = new ClickMapAdapter(mediator);
         mapViewer.addMouseListener(cma);
-        cma.setMapWindow(this);  
 
         mediator.setClickMapAdapter(cma);
 
@@ -146,36 +145,5 @@ public class MapWindow
             mapViewer.setZoom(startZoom);
             mapViewer.setAddressLocation(startPosition);
         }
-
-        //drawWaypoints(mediator);
     }
-
-    public void updateWaypoint(GeoPosition position, boolean isStart) {
-        DefaultWaypoint waypoint = new DefaultWaypoint(position);
-        
-        if (isStart) {
-            if (startWaypoint != null) {
-                waypoints.remove(startWaypoint);
-            }
-            startWaypoint = waypoint;
-        } else {
-            if (endWaypoint != null) {
-                waypoints.remove(endWaypoint);
-            }
-            endWaypoint = waypoint;
-        }
-        
-        waypoints.add(waypoint);
-        waypointPainter.setWaypoints(waypoints);
-        mediator.getMapViewer().repaint();
-    }
-
-    public DefaultWaypoint getStartWaypoint() {
-        return startWaypoint;
-    }
-
-    public DefaultWaypoint getEndWaypoint() {
-        return endWaypoint;
-    }
-
 }
