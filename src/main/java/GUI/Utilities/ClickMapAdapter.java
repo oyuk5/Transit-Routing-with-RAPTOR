@@ -1,5 +1,6 @@
 package GUI.Utilities;
 
+import java.awt.Color;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -49,6 +50,13 @@ public class ClickMapAdapter extends MouseAdapter {
     }
 
     private void drawWaypoint(Coordinates coordinate, String name){
-        mediator.getController().addWaypoint(name, new DefaultWaypoint(coordinate.getLatitude(), coordinate.getLongitude()));
+        if(name == "start"){
+            mediator.getController().addWaypoint(name, new MyWaypoint(coordinate, Color.YELLOW));
+        } else if (name == "end"){
+            mediator.getController().addWaypoint(name, new MyWaypoint(coordinate, Color.RED));
+        } else {
+            mediator.getController().addWaypoint(name, new MyWaypoint(coordinate));
+        }
+        
     }
 }

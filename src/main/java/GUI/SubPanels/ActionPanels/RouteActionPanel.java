@@ -24,6 +24,7 @@ import Models.Route.RouteStepRide;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.MyWaypoint;
 import GUI.Utilities.OverlayController;
 import GUI.Utilities.RoutePainter;
 import RoutingAlgorithm.RaptorBuild;
@@ -171,12 +172,12 @@ public class RouteActionPanel extends ActionPanel {
         overlay.clearOverlayPainter();
 
         track.add(new GeoPosition(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
-        overlay.addWaypoint(String.valueOf(0), new DefaultWaypoint(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
+        overlay.addWaypoint(String.valueOf(0), new MyWaypoint(startingCoordinates));
         Coordinates previousCoordinates = startingCoordinates;
         int count = 1;
         for (RouteStep step: result.getList()){
             Coordinates nextCoord = step.getTo();
-            overlay.addWaypoint(String.valueOf(count), new DefaultWaypoint(nextCoord.getLatitude(), nextCoord.getLongitude()));
+            overlay.addWaypoint(String.valueOf(count), new MyWaypoint(nextCoord));
 
             if(step.getMode().equals("ride")){
                 //add track marshrut

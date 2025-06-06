@@ -9,7 +9,6 @@ import java.util.Map;
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
-import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 public class OverlayController {
@@ -22,8 +21,8 @@ public class OverlayController {
         }
     }
 
-    private Map<String, Waypoint> waypointDictionary ;
-    private Painter additionalPainter;
+    private Map<String, MyWaypoint> waypointDictionary ;
+    private Painter<JXMapViewer> additionalPainter;
     private MediatorGUI mediator;
 
     public OverlayController(MediatorGUI mediator){
@@ -33,7 +32,7 @@ public class OverlayController {
     }
 
 
-    public void addWaypoint(String stopId, Waypoint neWaypoint){
+    public void addWaypoint(String stopId, MyWaypoint neWaypoint){
         waypointDictionary.put(stopId, neWaypoint);
         updateOverlayPainter();
     }
@@ -43,12 +42,12 @@ public class OverlayController {
         updateOverlayPainter();
     }
 
-    public void setAdditionalPainter(Painter newAdditionPainter){
+    public void setAdditionalPainter(Painter<JXMapViewer> newAdditionPainter){
         additionalPainter = newAdditionPainter;
         updateOverlayPainter();
     }
 
-    public Painter getAdditionalPainter(){
+    public Painter<JXMapViewer> getAdditionalPainter(){
         return additionalPainter;
     }
 
@@ -63,7 +62,8 @@ public class OverlayController {
         List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
         painters.add(additionalPainter);
 
-        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
+        WaypointPainter<MyWaypoint> waypointPainter = new WaypointPainter<MyWaypoint>();
+        waypointPainter.setRenderer(new MyWaypointRenderer());
         waypointPainter.setWaypoints(new java.util.HashSet<>(waypointDictionary.values()));
         painters.add(waypointPainter);
 
