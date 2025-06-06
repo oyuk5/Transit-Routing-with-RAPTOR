@@ -160,7 +160,7 @@ public class RouteActionPanel extends ActionPanel {
 
     @Override
     public void clearComponents() {
-        statusLabel.setText("No GTFS data loaded");
+        super.clearComponents();
     }
 
 

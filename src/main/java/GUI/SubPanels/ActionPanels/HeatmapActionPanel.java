@@ -49,7 +49,7 @@ public class HeatmapActionPanel extends ActionPanel {
 
     @Override
     public void clearComponents() {
-        
+        super.clearComponents();
     }
 
 }

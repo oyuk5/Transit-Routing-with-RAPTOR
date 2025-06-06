@@ -7,30 +7,16 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.GridLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.event.MouseInputListener;
-import javax.smartcardio.Card;
+
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.OSMTileFactoryInfo;
-import org.jxmapviewer.input.PanMouseInputListener;
-import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
-import org.jxmapviewer.viewer.DefaultTileFactory;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.TileFactory;
-import org.jxmapviewer.viewer.TileFactoryInfo;
 
 import GUI.SubPanels.ActionPanels.ActionPanel;
 import GUI.SubPanels.ActionPanels.HeatmapActionPanel;
@@ -60,10 +46,12 @@ public class ControlPanel extends JPanel {
         CardLayout cardLayout = new CardLayout();
         JPanel actionPanelBox = new JPanel(cardLayout);
         List<String> actionPanelNames = new ArrayList<>();
+        Map<String, ActionPanel> panelMap = new HashMap<>();
 
         for(ActionPanel actionPanel : actionPanelList) {
             actionPanelBox.add(actionPanel, actionPanel.getName());
             actionPanelNames.add(actionPanel.getName());
+            panelMap.put(actionPanel.getName(), actionPanel);
         }
 
         //  multithreading toggle
@@ -80,6 +68,7 @@ public class ControlPanel extends JPanel {
         JLabel label = new JLabel("Choose an option");
 
         String[] actionLabels = actionPanelNames.toArray(new String[0]);
+        final ActionPanel[] currentPanel = {panelMap.get(actionLabels[0])};
         
         JComboBox combo = new JComboBox<String>(actionLabels);
         combo.addItemListener(new ItemListener()
@@ -89,10 +78,13 @@ public class ControlPanel extends JPanel {
             {
                 if (e.getStateChange() == ItemEvent.SELECTED)
                 {
+                    currentPanel[0].clearComponents();
                     String selected = (String) e.getItem();
                     // Handle the selected option here
                     System.out.println("Selected: " + selected);
                     cardLayout.show(actionPanelBox, selected);
+
+                    currentPanel[0] = panelMap.get(selected);
                 }
             }
         });

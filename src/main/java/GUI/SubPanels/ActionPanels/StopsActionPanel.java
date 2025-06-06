@@ -130,7 +130,7 @@ public class StopsActionPanel extends ActionPanel {
         JComboBox<String> strategyBox = new JComboBox<>(strategyNames);
         strategyBox.setAlignmentX(LEFT_ALIGNMENT);
         add(strategyBox);
-        
+
         add(Box.createVerticalStrut(20));
         JButton modelButton = new JButton("Model");
         add(modelButton);
@@ -206,40 +206,9 @@ public class StopsActionPanel extends ActionPanel {
     }
 
 
-
-
     @Override
     public void clearComponents() {
-        
-    }
-
-    private void drawWaypoints(MediatorGUI mediator){
-        JXMapViewer mapViewer = mediator.getMapViewer();
-        List<Stop> allStops = null;
-        try {
-            allStops = mediator.getDatabase().getStops();
-        } catch (SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-        List<GeoPosition> geoPositionsList = new ArrayList<>();
-        for (Stop stop : allStops) {
-            geoPositionsList.add(new GeoPosition(stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude()));
-        }
-        Set<Waypoint> waypoints = new HashSet<Waypoint>();
-        for (GeoPosition geoPosition : geoPositionsList) {
-            waypoints.add(new DefaultWaypoint(geoPosition));
-        }
-        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
-        waypointPainter.setWaypoints(waypoints);
-
-        // Create a compound painter that uses both the route-painter and the waypoint-painter
-        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
-        painters.add(waypointPainter);
-
-        CompoundPainter<JXMapViewer> painter = new CompoundPainter<JXMapViewer>(painters);
-        mapViewer.setOverlayPainter(painter);
-        
+        super.clearComponents();
     }
 
 }
