@@ -1,6 +1,5 @@
 package RoutingAlgorithm;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -16,9 +15,9 @@ import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class RaptorBuild {
     private final TimeUtils timeUtils = new TimeUtils();
-    private final TransitData transitData;
     public RaptorBuild() throws Exception {
-        this.transitData = new TransitData();
+        TransitData transitData = new TransitData();
+        transitData.initialize();
     }
 
 
@@ -27,8 +26,8 @@ public class RaptorBuild {
         departureTime += ":00";
         FindStop findStop = new FindStop();
 
-        List<Stop> startStops = transitData.stoplist;
-        List<Stop> destinationStops = transitData.stoplist;
+        List<Stop> startStops = TransitData.stoplist;
+        List<Stop> destinationStops = TransitData.stoplist;
         
         /* 
         startStops = findStop.CalculateAroundStops(source.getLatitude(), source.getLongitude(), 5000);
@@ -42,12 +41,10 @@ public class RaptorBuild {
         }
         Display displayPath = new Display();
         
-        RaptorAlgorithm raptor = new RaptorAlgorithm(transitData);
+        RaptorAlgorithm raptor = new RaptorAlgorithm();
         raptor.run(startStopTimes, departureTime);
         BaseStructures baseStructures = new BaseStructures();
         int maxRoundsUsedByAlgorithm = baseStructures.MAX_ROUNDS;
         return displayPath.getCoordinatePath().pathForCoordinateFinish(destinationStops,maxRoundsUsedByAlgorithm, source, timeUtils.timeToSeconds(departureTime), target, findStop);
-        
     }
-
 }

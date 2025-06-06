@@ -8,12 +8,6 @@ import java.util.Set;
 import RoutingAlgorithm.DataModels.TransitData;
 
 public class RaptorHeleperMethods extends BaseStructures {
-    private TransitData transitData;
-
-    public RaptorHeleperMethods( TransitData transitData) {
-        this.transitData = transitData;
-    }
-
     // Finds all routes serving a given set of stops.
     protected Map<String, Set<String>> getRoutesServingStops(Set<String> stops) {
         Map<String, Set<String>> routeToStopsMap = new HashMap<>();
@@ -22,7 +16,7 @@ public class RaptorHeleperMethods extends BaseStructures {
         }
 
         for (String stopId : stops) {
-            Set<String> routesForThisStop = this.transitData.routesServingStops.get(stopId);
+            Set<String> routesForThisStop = TransitData.routesServingStops.get(stopId);
             if (routesForThisStop != null) {
                 for (String routeId : routesForThisStop) {
                     routeToStopsMap.computeIfAbsent(routeId, k -> new HashSet<>()).add(stopId);
