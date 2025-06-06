@@ -1,6 +1,8 @@
 package GUI.SubPanels.ActionPanels;
 
 import javax.swing.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -84,6 +86,16 @@ public class RouteActionPanel extends ActionPanel {
         routePanel.add(Box.createVerticalStrut(20));
 
         JButton planRouteButton = new JButton("Plan Route");
+
+        timeTextField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    planRouteButton.doClick();
+                }
+            }
+        });
+
         planRouteButton.setAlignmentX(LEFT_ALIGNMENT);
         planRouteButton.addActionListener(e -> {
             Coordinates startCoordinates = startCoordinatePanel.getCoordinates();
@@ -99,7 +111,9 @@ public class RouteActionPanel extends ActionPanel {
             }
         });
         routePanel.add(planRouteButton);
-        
+
+
+
         add(routePanel);
     }
 
