@@ -10,6 +10,15 @@ public class MediatorGUI {
     private ClickMapAdapter clickMapAdapter = null;
     private DatabaseAdapterGUI databaseAdapter = null;
     private RaptorBuild raptorBuild;
+    private OverlayController overlay;
+
+    public MediatorGUI(){
+        overlay = new OverlayController(this);
+    }
+
+    public OverlayController getController(){
+        return overlay;
+    }
 
     public void setMapViewer(JXMapViewer mapViewer) {
         this.mapViewer = mapViewer;
@@ -42,5 +51,6 @@ public class MediatorGUI {
     public RaptorBuild getRaptorBuild() {
         return raptorBuild;
     }
+
 
 }

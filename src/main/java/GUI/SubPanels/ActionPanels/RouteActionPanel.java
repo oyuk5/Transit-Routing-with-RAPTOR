@@ -22,6 +22,7 @@ import Models.Route.RouteStepRide;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.OverlayController;
 import GUI.Utilities.RoutePainter;
 import RoutingAlgorithm.RaptorBuild;
 
@@ -150,18 +151,18 @@ public class RouteActionPanel extends ActionPanel {
 
     public void drawRoute(Coordinates startingCoordinates, RouteResult result){
         MediatorGUI mediator = getMediator();
-        JXMapViewer map = mediator.getMapViewer();
+        OverlayController overlay = mediator.getController();
         List<GeoPosition> track = new ArrayList<>();
-        Set<Waypoint> waypoints = new HashSet<>();
+
+        overlay.clearOverlayPainter();
 
         track.add(new GeoPosition(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
-        waypoints.add(new DefaultWaypoint(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
+        overlay.addWaypoint(String.valueOf(0), new DefaultWaypoint(startingCoordinates.getLatitude(), startingCoordinates.getLongitude()));
         Coordinates previousCoordinates = startingCoordinates;
-
+        int count = 1;
         for (RouteStep step: result.getList()){
             Coordinates nextCoord = step.getTo();
-            waypoints.add(new DefaultWaypoint(nextCoord.getLatitude(), nextCoord.getLongitude()));
-
+            overlay.addWaypoint(String.valueOf(count), new DefaultWaypoint(nextCoord.getLatitude(), nextCoord.getLongitude()));
 
             if(step.getMode().equals("ride")){
                 //add track marshrut
@@ -169,21 +170,12 @@ public class RouteActionPanel extends ActionPanel {
             }
             track.add(new GeoPosition(nextCoord.getLatitude(), nextCoord.getLongitude()));
             previousCoordinates = nextCoord;
+            count++;
         }
 
         RoutePainter routePainter = new RoutePainter(track);
 
-        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<Waypoint>();
-        waypointPainter.setWaypoints(waypoints);
-
-        // Create a compound painter that uses both the route-painter and the waypoint-painter
-        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
-        painters.add(routePainter);
-        painters.add(waypointPainter);
-
-        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(painters);
-        map.setOverlayPainter(painter);
-        map.repaint();
+        overlay.setAdditionalPainter(routePainter);
     }
 
     private void addRideTrack(List<GeoPosition> track, Coordinates start, RouteStepRide step){

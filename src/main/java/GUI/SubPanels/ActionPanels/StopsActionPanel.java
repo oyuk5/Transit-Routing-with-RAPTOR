@@ -126,6 +126,14 @@ public class StopsActionPanel extends ActionPanel {
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         add(scrollPane);
 
+        String[] strategyNames = {"Uniform", "Normal"};
+        JComboBox<String> strategyBox = new JComboBox<>(strategyNames);
+        strategyBox.setAlignmentX(LEFT_ALIGNMENT);
+        add(strategyBox);
+        
+        add(Box.createVerticalStrut(20));
+        JButton modelButton = new JButton("Model");
+        add(modelButton);
     }
 
     private void LoadComboBox(List<Stop> stops, List<Stop> chosenStops) {

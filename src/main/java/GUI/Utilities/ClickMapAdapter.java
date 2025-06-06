@@ -39,7 +39,7 @@ public class ClickMapAdapter extends MouseAdapter {
 
                 Coordinates coordinates = new Coordinates(latitude, longitude);
                 mapClickListener.recieveCoordinates(coordinates);
-                //removeMapClickListener();
+                removeMapClickListener();
             }
             removeMapClickListener();
         }

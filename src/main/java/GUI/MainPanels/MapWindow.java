@@ -1,22 +1,29 @@
 package GUI.MainPanels;
 
 import java.awt.BorderLayout;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.event.MouseInputListener;
+import javax.swing.plaf.ComponentInputMapUIResource;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.DefaultTileFactory;
 import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactoryInfo;
+import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.SubPanels.ControlPanel;
@@ -25,6 +32,7 @@ import GUI.Utilities.CustomOfflineFactoryInfo;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.PanMouseInputListenerWithLimits;
+import GUI.Utilities.RoutePainter;
 import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
 import Models.Coordinates;
 import RoutingAlgorithm.RaptorBuild;
