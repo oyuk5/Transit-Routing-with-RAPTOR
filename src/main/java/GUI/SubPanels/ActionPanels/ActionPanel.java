@@ -31,4 +31,8 @@ public abstract class ActionPanel extends JPanel{
     public void clearComponents(){
         mediator.getController().clearOverlayPainter();
     };
+
+    public void onOpen(){
+        
+    };
 }

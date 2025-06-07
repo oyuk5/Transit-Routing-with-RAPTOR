@@ -158,11 +158,6 @@ public class RouteActionPanel extends ActionPanel {
         return true;
     }
 
-    @Override
-    public void clearComponents() {
-        super.clearComponents();
-    }
-
 
     public void drawRoute(Coordinates startingCoordinates, RouteResult result){
         MediatorGUI mediator = getMediator();
@@ -203,4 +198,13 @@ public class RouteActionPanel extends ActionPanel {
         }
 
     }
+
+    @Override
+    public void clearComponents() {
+        super.clearComponents();
+    }
+
+    public void onOpen(){
+        super.onOpen();
+    };
 }

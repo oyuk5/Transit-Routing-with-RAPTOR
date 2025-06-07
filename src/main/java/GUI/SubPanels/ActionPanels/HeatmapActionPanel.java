@@ -52,4 +52,8 @@ public class HeatmapActionPanel extends ActionPanel {
         super.clearComponents();
     }
 
+    public void onOpen(){
+        super.onOpen();
+    };
+
 }

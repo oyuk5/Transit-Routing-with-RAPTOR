@@ -85,6 +85,7 @@ public class ControlPanel extends JPanel {
                     cardLayout.show(actionPanelBox, selected);
 
                     currentPanel[0] = panelMap.get(selected);
+                    currentPanel[0].onOpen();
                 }
             }
         });
