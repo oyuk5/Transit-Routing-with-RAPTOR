@@ -44,7 +44,7 @@ public class HeatMap {
         departureTime += ":00";
         int startTimeSeconds = timeUtils.timeToSeconds(departureTime);
 
-        List<Stop> startStops = TransitData.stoplist;
+        List<Stop> startStops = TransitData.getInstance().stoplist;
         HashMap<Stop, Integer> startStopTimes = new HashMap<>();
         for (Stop stop : startStops) {
             int departureTimeSec = (int) (timeUtils.timeToSeconds(departureTime)

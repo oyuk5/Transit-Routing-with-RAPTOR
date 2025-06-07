@@ -31,7 +31,7 @@ public class TransfersHandler extends BaseStructures{
             if (arrivalAtFromStop == INFINITY) {
                 continue;
             }
-            Set<Transfer> possibleTransfers = TransitData.footpathGraph.getOrDefault(fromStopId,
+            Set<Transfer> possibleTransfers = TransitData.getInstance().footpathGraph.getOrDefault(fromStopId,
                     Collections.emptySet());
             // Query possible transfers from this stop
             for (Transfer transfer : possibleTransfers) {

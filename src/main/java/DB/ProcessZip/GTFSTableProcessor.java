@@ -29,19 +29,19 @@ public class GTFSTableProcessor  {
             try {
                 dbFillTables.fillTable(tableName, reader);
                 successfulProcessed++;
-                System.out.println("✅ Successfully processed table: " + tableName);
+                System.out.println("Successfully processed table: " + tableName);
             } catch (Exception e) {
-                System.err.println("❌ ERROR processing table " + tableName + ": " + e.getMessage());
+                System.err.println("ERROR processing table " + tableName + ": " + e.getMessage());
                 e.printStackTrace();
                 
                 if (isOptionalTable(tableName)) {
-                    System.err.println("⚠️  Table " + tableName + " is optional, continuing...");
+                    System.err.println("Table " + tableName + " is optional, continuing...");
                 } else {
                     throw e;
                 }
             }
         } else {
-            System.out.println("⏭️  Skipping table " + tableName + " (not in required tables)");
+            System.out.println("Skipping table " + tableName + " (not in required tables)");
             System.out.println("Required tables: " + requiredTables);
         }
     }

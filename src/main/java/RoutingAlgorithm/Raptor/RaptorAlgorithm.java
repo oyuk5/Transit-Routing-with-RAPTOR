@@ -168,11 +168,11 @@ public class RaptorAlgorithm extends BaseStructures {
 
     private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         Map<String, Integer> initialTimes = new HashMap<>();
-        System.err.println(TransitData.allStopIds.size() + " stops found in transit data");
+        System.err.println(TransitData.getInstance().allStopIds.size() + " stops found in transit data");
 
 
         // Pre-populate all stops with INFINITY time
-        for (String stopId : TransitData.allStopIds) {
+        for (String stopId : TransitData.getInstance().allStopIds) {
             initialTimes.put(stopId, INFINITY);
         }
 

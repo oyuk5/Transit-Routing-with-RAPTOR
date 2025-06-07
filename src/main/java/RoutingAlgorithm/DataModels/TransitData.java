@@ -21,18 +21,36 @@ import RoutingAlgorithm.DataModels.Records.Trip;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
 public class TransitData {
-    public static Map<String, Set<String>> routesServingStops;
-    public static Set<String> allStopIds;
-    public static Map<String, Trip> tripsMapById;
-    public static Map<String, List<Trip>> routeToTripsMap;
-    public static Map<String, Set<Transfer>> footpathGraph;
-    static public List<Stop> stoplist;
-    static public List<StopData> stopsData;
-    private static TimeUtils timeUtils = new TimeUtils();
+    public Map<String, Set<String>> routesServingStops;
+    public Set<String> allStopIds;
+    public Map<String, Trip> tripsMapById;
+    public Map<String, List<Trip>> routeToTripsMap;
+    public Map<String, Set<Transfer>> footpathGraph;
+    public List<Stop> stoplist;
+    public List<StopData> stopsData;
+    private TimeUtils timeUtils = new TimeUtils();
 
     private FootpathTransfersGenerator footpathTransfersGenerator;
 
     private static SQL sql;
+
+    private static TransitData instance;
+
+    public static void initializeInstance() {
+        if (instance == null) {
+            instance = new TransitData();
+            instance.initialize();
+        }
+    }
+
+    public static TransitData getInstance() {
+        if (instance == null) {
+            throw new IllegalStateException("TransitData not initialized. Call initializeInstance() first.");
+        }
+        return instance;
+    }
+
+    private TransitData() {}
 
     public void initialize() {
         this.sql = new SQL();
@@ -94,7 +112,7 @@ public class TransitData {
         return stops;
     }
 
-    static public void loadRoutesServingStops() {
+    public void loadRoutesServingStops() {
         String querry = "SELECT DISTINCT t.route_id, st.stop_id " +
                 "FROM stop_times st JOIN trips t ON st.trip_id = t.trip_id ";
         try (ResultSet rs = sql.getPreparedResultSet(querry)) {
@@ -111,7 +129,7 @@ public class TransitData {
         }
     }
 
-    static public Map<String, List<StopTime>> loadStopTimesGroupedByTrip()  {
+    public Map<String, List<StopTime>> loadStopTimesGroupedByTrip()  {
         Map<String, List<StopTime>> stopTimesByTrip = new HashMap<>();
         String querry = "SELECT trip_id, arrival_time, departure_time, stop_id, stop_sequence " +
                 "FROM stop_times ORDER BY trip_id, stop_sequence";
@@ -136,7 +154,7 @@ public class TransitData {
         return stopTimesByTrip;
     }
 
-    static public Map<String, String> loadTripToRouteMapping() {
+    public Map<String, String> loadTripToRouteMapping() {
         Map<String, String> tripRouteMap = new HashMap<>();
 
         String query = "SELECT t.trip_id, t.route_id, st.stop_id FROM trips t " +
@@ -159,7 +177,7 @@ public class TransitData {
                 Set<String> stopIds = tripToStops.get(tripId);
 
                 boolean containsClosedStop = stopIds.stream()
-                        .anyMatch(TransitData::checkIfChosenStopsContain);
+                        .anyMatch(this::checkIfChosenStopsContain);
 
                 if (!containsClosedStop) {
                     tripRouteMap.put(tripId, tripToRoute.get(tripId));
@@ -176,7 +194,7 @@ public class TransitData {
     }
 
 
-    static public void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
+    public void loadTripsByIdsAndRouteToTrips (Map<String, List<StopTime>> stopTimesByTripIdMap,
                                                       Map<String, String> tripIdToRouteIdMap) {
         tripsMapById.clear();
         routeToTripsMap.clear();
@@ -190,7 +208,7 @@ public class TransitData {
         }
     }
 
-    static private boolean checkIfChosenStopsContain(String stopId) {
+    private boolean checkIfChosenStopsContain(String stopId) {
         boolean contains = false;
         for (Stop stop : StopsActionPanel.chosenStops) {
             if (stop.getStopId().equals(stopId)) {

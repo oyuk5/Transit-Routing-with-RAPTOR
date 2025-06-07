@@ -16,7 +16,7 @@ public class FindStop {
 
 
     public ArrayList<Stop> CalculateAroundStops(double lat, double lon, double radiusMeters) {
-        List<Stop> nearbyStops = TransitData.stoplist.stream()
+        List<Stop> nearbyStops = TransitData.getInstance().stoplist.stream()
             .filter(stop -> {
                 MetersCalculator calculator = new MetersCalculator(
                     lat, lon,

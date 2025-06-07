@@ -21,8 +21,7 @@ import RoutingAlgorithm.Utils.Time.TimeUtils;
 public class RaptorBuild {
     private final TimeUtils timeUtils = new TimeUtils();
     public RaptorBuild() throws Exception {
-        TransitData transitData = new TransitData();
-        transitData.initialize();
+        TransitData.initializeInstance();
     }
 
 
@@ -31,8 +30,8 @@ public class RaptorBuild {
         departureTime += ":00";
         FindStop findStop = new FindStop();
 
-        List<Stop> startStops = TransitData.stoplist;
-        List<Stop> destinationStops = TransitData.stoplist;
+        List<Stop> startStops = TransitData.getInstance().stoplist;
+        List<Stop> destinationStops = TransitData.getInstance().stoplist;
         
         /* 
         startStops = findStop.CalculateAroundStops(source.getLatitude(), source.getLongitude(), 5000);
@@ -56,36 +55,36 @@ public class RaptorBuild {
 
     public void closeStops(Set<Stop> chosenStops, boolean withRoutes){
         for (Stop stop : chosenStops) {
-                TransitData.stoplist.remove(stop);
+                TransitData.getInstance().stoplist.remove(stop);
                 StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
-                TransitData.stopsData.remove(stopData);
-                TransitData.allStopIds.remove(stop.getStopId());
+                TransitData.getInstance().stopsData.remove(stopData);
+            TransitData.getInstance().allStopIds.remove(stop.getStopId());
                 
         }
-        TransitData.loadRoutesServingStops();
+        TransitData.getInstance().loadRoutesServingStops();
         FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
-        TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
-        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
+        TransitData.getInstance().footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.getInstance().stopsData);
+        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.getInstance().loadStopTimesGroupedByTrip();
         
-        Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
-        TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
+        Map<String, String> tripIdToRouteIdMap = TransitData.getInstance().loadTripToRouteMapping();
+        TransitData.getInstance().loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
     }
 
      public void openStops(Set<Stop> stops, String closedStopName, boolean withRoutes){
         for (Stop stop : stops) {
             if (stop.getName().equalsIgnoreCase(closedStopName)) {
-                TransitData.stoplist.add(stop);
+                TransitData.getInstance().stoplist.add(stop);
                 StopData stopData = new StopData(stop.getStopId(), stop.getCoordinates().getLatitude(), stop.getCoordinates().getLongitude());
-                TransitData.stopsData.add(stopData);
-                TransitData.allStopIds.add(stop.getStopId());  
+                TransitData.getInstance().stopsData.add(stopData);
+                TransitData.getInstance().allStopIds.add(stop.getStopId());
             }
         }
-        TransitData.loadRoutesServingStops();
+         TransitData.getInstance().loadRoutesServingStops();
         FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
-        TransitData.footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.stopsData);
-        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.loadStopTimesGroupedByTrip();
-        Map<String, String> tripIdToRouteIdMap = TransitData.loadTripToRouteMapping();
-        TransitData.loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
+         TransitData.getInstance().footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.getInstance().stopsData);
+        Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.getInstance().loadStopTimesGroupedByTrip();
+        Map<String, String> tripIdToRouteIdMap = TransitData.getInstance().loadTripToRouteMapping();
+         TransitData.getInstance().loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
 
     }
     

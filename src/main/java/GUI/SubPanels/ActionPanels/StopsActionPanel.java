@@ -25,7 +25,6 @@ import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
-import GUI.Utilities.MyWaypoint;
 import Models.Stop;
 
 public class StopsActionPanel extends ActionPanel {
@@ -34,7 +33,6 @@ public class StopsActionPanel extends ActionPanel {
     JComboBox<String> stopComboBox;
     private JPanel chosenStopsPanel;
     private RaptorBuild finder;
-    private List<Stop> stops;
 
     public StopsActionPanel(MediatorGUI mediator) {
         super(mediator);
@@ -53,7 +51,7 @@ public class StopsActionPanel extends ActionPanel {
         add(Box.createVerticalStrut(20));
 
         DatabaseAdapterGUI databaseAdapter = getMediator().getDatabase();
-        
+        List<Stop> stops;
         try {
             stops = databaseAdapter.getStops();
         } catch (Exception e) {
@@ -99,10 +97,6 @@ public class StopsActionPanel extends ActionPanel {
                     chosenStops.add(stop);
                 }
             }
-
-            for (Stop stop : chosenStops) {
-               getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
-            } 
 
             if (!chosenStops.isEmpty()) {
                 LoadComboBox(stops, chosenStops);
@@ -193,12 +187,6 @@ public class StopsActionPanel extends ActionPanel {
             openButton.setFocusable(false);
             openButton.setMargin(new java.awt.Insets(2, 6, 2, 6));
             openButton.addActionListener(e -> {
-                
-                for (Stop removedStop : chosenStops) {
-                    if (removedStop.getName().toLowerCase().equals(closedStopName.toLowerCase())) {
-                        getMediator().getController().addWaypoint(removedStop.getStopId(), new MyWaypoint(removedStop.getCoordinates(), Color.WHITE));
-                    }
-                }
                 chosenStops.removeIf(stop -> stop.getName().toLowerCase().equals(closedStopName.toLowerCase()));
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
@@ -222,16 +210,5 @@ public class StopsActionPanel extends ActionPanel {
     public void clearComponents() {
         super.clearComponents();
     }
-
-    public void onOpen(){
-        super.onOpen();
-        for (Stop stop : stops) {
-            if(chosenStops.contains(stop)){
-                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
-            } else {
-                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.WHITE));
-            }
-        }
-    };
 
 }

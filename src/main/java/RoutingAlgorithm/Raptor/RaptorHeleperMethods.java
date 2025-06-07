@@ -16,7 +16,7 @@ public class RaptorHeleperMethods extends BaseStructures {
         }
 
         for (String stopId : stops) {
-            Set<String> routesForThisStop = TransitData.routesServingStops.get(stopId);
+            Set<String> routesForThisStop = TransitData.getInstance().routesServingStops.get(stopId);
             if (routesForThisStop != null) {
                 for (String routeId : routesForThisStop) {
                     routeToStopsMap.computeIfAbsent(routeId, k -> new HashSet<>()).add(stopId);

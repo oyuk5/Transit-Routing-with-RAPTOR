@@ -17,7 +17,7 @@ public class Processing extends BaseStructures{
     }
 
     public void processRoute(int k, String routeId, Set<String> markedStopsOnRoute) {
-        List<Trip> tripsOnRoute = TransitData.routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
+        List<Trip> tripsOnRoute = TransitData.getInstance().routeToTripsMap.getOrDefault(routeId, Collections.emptyList());
         if (tripsOnRoute.isEmpty()) {
             return;
         }
