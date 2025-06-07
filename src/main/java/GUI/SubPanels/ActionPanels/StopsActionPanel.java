@@ -29,7 +29,7 @@ import Models.Stop;
 
 public class StopsActionPanel extends ActionPanel {
     static public List<Stop> chosenStops;
-    List<String> stopNames;
+    List<String> stopIds;
     JComboBox<String> stopComboBox;
     private JPanel chosenStopsPanel;
     private RaptorBuild finder;
@@ -46,7 +46,7 @@ public class StopsActionPanel extends ActionPanel {
 
     @Override
     public void initComponents() {
-        stopNames = new ArrayList<>();
+        stopIds = new ArrayList<>();
 
         add(Box.createVerticalStrut(20));
 
@@ -70,9 +70,9 @@ public class StopsActionPanel extends ActionPanel {
             public void keyReleased(KeyEvent e) {
                 String input = editor.getText();
                 DefaultComboBoxModel<String> selectedModel = new DefaultComboBoxModel<>();
-                for (String name : stopNames) {
-                    if (name.toLowerCase().contains(input.toLowerCase())) {
-                        selectedModel.addElement(name);
+                for (String id : stopIds) {
+                    if (id.contains(input.toLowerCase())) {
+                        selectedModel.addElement(id);
                     }
                 }
                 stopComboBox.setModel(selectedModel);
@@ -93,7 +93,7 @@ public class StopsActionPanel extends ActionPanel {
         toggleButton.addActionListener(e -> {
             String input = ((String) stopComboBox.getEditor().getItem()).trim();
             for (Stop stop : stops) {
-                if (stop.getName().toLowerCase().equals(input.toLowerCase())) {
+                if (stop.getStopId().equals(input.toLowerCase())) {
                     chosenStops.add(stop);
                 }
             }
@@ -137,16 +137,16 @@ public class StopsActionPanel extends ActionPanel {
     }
 
     private void LoadComboBox(List<Stop> stops, List<Stop> chosenStops) {
-        stopNames.clear();
+        stopIds.clear();
         Set<String> seen = new HashSet<>();
         for (Stop stop : stops) {
             if (!chosenStops.contains(stop) && seen.add(stop.getName())) {
-                stopNames.add(stop.getName());
+                stopIds.add(stop.getStopId());
             }
         }
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        for (String name : stopNames) {
+        for (String name : stopIds) {
             model.addElement(name);
         }
         stopComboBox.setModel(model);
@@ -154,14 +154,14 @@ public class StopsActionPanel extends ActionPanel {
 
     private void refreshChosenStopsPanel(List<Stop> stops) {
         chosenStopsPanel.removeAll();
-        List<String> closedStopNames = new ArrayList<>();
+        List<String> closedStopIds = new ArrayList<>();
         for (Stop stop : chosenStops) {
-            if (!closedStopNames.contains(stop.getName().toLowerCase())) {
-                closedStopNames.add(stop.getName().toLowerCase());
+            if (!closedStopIds.contains(stop.getStopId().toLowerCase())) {
+                closedStopIds.add(stop.getStopId().toLowerCase());
             }
         }
 
-        for(String closedStopName : closedStopNames) {
+        for(String closedStopId : closedStopIds) {
             JPanel tile = new JPanel(new GridBagLayout());
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.gridx = 0;
@@ -172,7 +172,7 @@ public class StopsActionPanel extends ActionPanel {
 
 
 
-            JLabel nameLabel = new JLabel("<html><div style='width:155px;'>Stop closed: " + closedStopName + "</div></html>");
+            JLabel nameLabel = new JLabel("<html><div style='width:155px;'>Stop closed: " + closedStopId + "</div></html>");
             tile.add(nameLabel, gbc);
 
             JButton openButton = new JButton("Open stop");
@@ -187,11 +187,11 @@ public class StopsActionPanel extends ActionPanel {
             openButton.setFocusable(false);
             openButton.setMargin(new java.awt.Insets(2, 6, 2, 6));
             openButton.addActionListener(e -> {
-                chosenStops.removeIf(stop -> stop.getName().toLowerCase().equals(closedStopName.toLowerCase()));
+                chosenStops.removeIf(stop -> stop.getStopId().equals(closedStopId));
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
-                finder.openStops(new HashSet<>(chosenStops), closedStopName, false);
-                System.out.println("Reopened stops: " + closedStopName);
+                finder.openStops(new HashSet<>(chosenStops), closedStopId, false);
+                System.out.println("Reopened stops: " + closedStopId);
             });
 
             tile.add(nameLabel);
