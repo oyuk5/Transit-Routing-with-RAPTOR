@@ -25,14 +25,16 @@ import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.MyWaypoint;
 import Models.Stop;
 
 public class StopsActionPanel extends ActionPanel {
     static public List<Stop> chosenStops;
-    List<String> stopIds;
+    List<String> stopNames;
     JComboBox<String> stopComboBox;
     private JPanel chosenStopsPanel;
     private RaptorBuild finder;
+    private List<Stop> stops;
 
     public StopsActionPanel(MediatorGUI mediator) {
         super(mediator);
@@ -46,12 +48,11 @@ public class StopsActionPanel extends ActionPanel {
 
     @Override
     public void initComponents() {
-        stopIds = new ArrayList<>();
+        stopNames = new ArrayList<>();
 
         add(Box.createVerticalStrut(20));
 
         DatabaseAdapterGUI databaseAdapter = getMediator().getDatabase();
-        List<Stop> stops;
         try {
             stops = databaseAdapter.getStops();
         } catch (Exception e) {
@@ -70,9 +71,9 @@ public class StopsActionPanel extends ActionPanel {
             public void keyReleased(KeyEvent e) {
                 String input = editor.getText();
                 DefaultComboBoxModel<String> selectedModel = new DefaultComboBoxModel<>();
-                for (String id : stopIds) {
-                    if (id.contains(input.toLowerCase())) {
-                        selectedModel.addElement(id);
+                for (String name : stopNames) {
+                    if (name.toLowerCase().contains(input.toLowerCase())) {
+                        selectedModel.addElement(name);
                     }
                 }
                 stopComboBox.setModel(selectedModel);
@@ -93,20 +94,26 @@ public class StopsActionPanel extends ActionPanel {
         toggleButton.addActionListener(e -> {
             String input = ((String) stopComboBox.getEditor().getItem()).trim();
             for (Stop stop : stops) {
-                if (stop.getStopId().equals(input.toLowerCase())) {
+                if (input.toLowerCase().equals(stopNameAndID(stop).toLowerCase())) {
                     chosenStops.add(stop);
                 }
+            }
+
+            for (Stop stop : chosenStops) {
+               getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
             }
 
             if (!chosenStops.isEmpty()) {
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
 
+
                 finder.closeStops(new HashSet<>(chosenStops), false);
                 System.out.println("Stops closed: " + input);
             } else {
                 System.out.println("Not found: " + input);
             }
+            editor.setText("");
         });
         add(toggleButton);
         add(Box.createVerticalStrut(20));
@@ -137,16 +144,15 @@ public class StopsActionPanel extends ActionPanel {
     }
 
     private void LoadComboBox(List<Stop> stops, List<Stop> chosenStops) {
-        stopIds.clear();
-        Set<String> seen = new HashSet<>();
+        stopNames.clear();
         for (Stop stop : stops) {
-            if (!chosenStops.contains(stop) && seen.add(stop.getName())) {
-                stopIds.add(stop.getStopId());
+            if (!chosenStops.contains(stop)) {
+                stopNames.add(stopNameAndID(stop));
             }
         }
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        for (String name : stopIds) {
+        for (String name : stopNames) {
             model.addElement(name);
         }
         stopComboBox.setModel(model);
@@ -187,6 +193,11 @@ public class StopsActionPanel extends ActionPanel {
             openButton.setFocusable(false);
             openButton.setMargin(new java.awt.Insets(2, 6, 2, 6));
             openButton.addActionListener(e -> {
+                for (Stop removedStop : chosenStops) {
+                    if (removedStop.getStopId().equals(closedStopId)) {
+                        getMediator().getController().addWaypoint(removedStop.getStopId(), new MyWaypoint(removedStop.getCoordinates(), Color.WHITE));
+                    }
+                }
                 chosenStops.removeIf(stop -> stop.getStopId().equals(closedStopId));
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
@@ -205,10 +216,24 @@ public class StopsActionPanel extends ActionPanel {
         chosenStopsPanel.repaint();
     }
 
+    private String stopNameAndID(Stop stop){
+        return stop.getName()+"("+stop.getStopId()+")";
+    }
+
 
     @Override
     public void clearComponents() {
         super.clearComponents();
     }
 
+    public void onOpen(){
+        super.onOpen();
+        for (Stop stop : stops) {
+            if(chosenStops.contains(stop)){
+                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
+            } else {
+                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.WHITE));
+            }
+        }
+    };
 }
