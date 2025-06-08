@@ -1,6 +1,5 @@
-package Analysis;
+package Analysis.RandomPoint;
 
-import java.util.Random;
 
 import Models.Coordinates;
 
@@ -8,8 +7,6 @@ public class NormalRandomStrategy extends RandomPointStrategy {
 
     private double centerLat, centerLon;
     private double std;
-
-    private Random random = new Random();
 
     public NormalRandomStrategy(Coordinates minPoint, Coordinates maxPoint) {
         super(minPoint, maxPoint);

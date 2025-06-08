@@ -1,8 +1,8 @@
-package Analysis;
+package Analysis.RandomPoint;
 
 import Models.Coordinates;
 
-public abstract class RandomPointStrategy {
+public abstract class RandomPointStrategy implements PointStrategy {
 
     protected double minLat, minLon, maxLat, maxLon;
 

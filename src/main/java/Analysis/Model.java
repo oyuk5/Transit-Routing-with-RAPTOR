@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 
+import Analysis.RandomPoint.PointStrategy;
 import Models.Coordinates;
 import Models.Stop;
 import Models.Route.RouteResult;
@@ -14,19 +15,19 @@ import RoutingAlgorithm.RaptorBuild;
 public class Model {
 
     private RaptorBuild algorithm;
-    private RandomPointStrategy strategy;
+    private PointStrategy strategy;
     private List<Stop> stoplist;
     private AnalysisDatabaseAdapter database;
     private Random random = new Random();
 
 
-    public Model(RaptorBuild algorithm, RandomPointStrategy strategy, AnalysisDatabaseAdapter database){
+    public Model(RaptorBuild algorithm, PointStrategy strategy, AnalysisDatabaseAdapter database){
         this.algorithm = algorithm;
         this.strategy = strategy;
         this.database = database;
     }
 
-    public Model(RaptorBuild algorithm, RandomPointStrategy strategy){
+    public Model(RaptorBuild algorithm, PointStrategy strategy){
         this.algorithm = algorithm;
         this.strategy = strategy;
         this.database = new AnalysisDatabaseAdapter();

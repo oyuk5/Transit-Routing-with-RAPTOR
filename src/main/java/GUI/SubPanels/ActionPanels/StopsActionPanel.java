@@ -25,9 +25,10 @@ import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 import Analysis.Model;
-import Analysis.NormalRandomStrategy;
-import Analysis.RandomPointStrategy;
-import Analysis.UniformRandomStrategy;
+import Analysis.RandomPoint.NormalRandomStrategy;
+import Analysis.RandomPoint.PointStrategy;
+import Analysis.RandomPoint.UniformRandomStrategy;
+import Analysis.RandomPoint.UniformStopStrategy;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.Modelliing.ModelThread;
@@ -140,7 +141,7 @@ public class StopsActionPanel extends ActionPanel {
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         add(scrollPane);
 
-        String[] strategyNames = {"Uniform", "Normal"};
+        String[] strategyNames = {"Uniform Map", "Normal Map", "Uniform Stop"};
         JComboBox<String> strategyBox = new JComboBox<>(strategyNames);
         strategyBox.setAlignmentX(LEFT_ALIGNMENT);
         add(strategyBox);
@@ -157,7 +158,7 @@ public class StopsActionPanel extends ActionPanel {
                 if(modelThread[0]!=null && modelThread[0].isAlive()){
                     return;
                 }
-                RandomPointStrategy strat;
+                PointStrategy strat;
                 Coordinates minCoord, maxCoord;
                 try{
                     minCoord = databaseAdapter.getMinimumCoordinates();
@@ -167,10 +168,12 @@ public class StopsActionPanel extends ActionPanel {
                     return;
                 }
                 
-                if("Uniform".equals(strategyBox.getSelectedItem())){
+                if("Uniform Map".equals(strategyBox.getSelectedItem())){
                     strat = new UniformRandomStrategy(minCoord, maxCoord);
-                } else if("Normal".equals(strategyBox.getSelectedItem())){
+                } else if("Normal Map".equals(strategyBox.getSelectedItem())){
                     strat = new NormalRandomStrategy(minCoord, maxCoord);
+                } else if("Uniform Stop".equals(strategyBox.getSelectedItem())){
+                    strat = new UniformStopStrategy(stops);
                 } else {
                     System.err.println("Strategy not specified");
                     return;
@@ -187,6 +190,13 @@ public class StopsActionPanel extends ActionPanel {
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 if(modelThread[0]!=null && modelThread[0].isAlive()){
                     modelThread[0].stopRunning();
+                    try {
+                        modelThread[0].join();
+                    } catch (Exception er) {
+                        System.err.println("Error");
+                    }
+                    modelThread[0].printCount();
+
                 }
             }
         });
@@ -210,14 +220,9 @@ public class StopsActionPanel extends ActionPanel {
 
     private void refreshChosenStopsPanel(List<Stop> stops) {
         chosenStopsPanel.removeAll();
-        List<String> closedStopIds = new ArrayList<>();
-        for (Stop stop : chosenStops) {
-            if (!closedStopIds.contains(stop.getStopId().toLowerCase())) {
-                closedStopIds.add(stop.getStopId().toLowerCase());
-            }
-        }
 
-        for(String closedStopId : closedStopIds) {
+        for(Stop stop : chosenStops) {
+            String closedStopId = stop.getStopId();
             JPanel tile = new JPanel(new GridBagLayout());
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.gridx = 0;
@@ -228,7 +233,7 @@ public class StopsActionPanel extends ActionPanel {
 
 
 
-            JLabel nameLabel = new JLabel("<html><div style='width:155px;'>Stop closed: " + closedStopId + "</div></html>");
+            JLabel nameLabel = new JLabel("<html><div style='width:105px;'>Stop closed: " + stopNameAndID(stop) + "</div></html>");
             tile.add(nameLabel, gbc);
 
             JButton openButton = new JButton("Open stop");
@@ -243,12 +248,9 @@ public class StopsActionPanel extends ActionPanel {
             openButton.setFocusable(false);
             openButton.setMargin(new java.awt.Insets(2, 6, 2, 6));
             openButton.addActionListener(e -> {
-                for (Stop removedStop : chosenStops) {
-                    if (removedStop.getStopId().equals(closedStopId)) {
-                        getMediator().getController().addWaypoint(removedStop.getStopId(), new MyWaypoint(removedStop.getCoordinates(), Color.WHITE));
-                    }
-                }
-                chosenStops.removeIf(stop -> stop.getStopId().equals(closedStopId));
+                
+                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.WHITE));
+                chosenStops.remove(stop);
                 LoadComboBox(stops, chosenStops);
                 refreshChosenStopsPanel(stops);
                 finder.openStops(new HashSet<>(chosenStops), closedStopId, false);
@@ -259,7 +261,7 @@ public class StopsActionPanel extends ActionPanel {
             tile.add(Box.createHorizontalStrut(10));
             tile.add(openButton);
             tile.setAlignmentX(LEFT_ALIGNMENT);
-            tile.setMaximumSize(new Dimension(300, 30));
+            tile.setMaximumSize(new Dimension(200, 30));
             chosenStopsPanel.add(tile);
         }
         chosenStopsPanel.revalidate();
