@@ -1,4 +1,4 @@
-package GUI.Utilities;
+package GUI.Utilities.Map;
 
 import java.awt.Color;
 import java.awt.event.MouseAdapter;
@@ -9,6 +9,8 @@ import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
 
 import GUI.MainPanels.MapWindow;
+import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.Waypoint.MyWaypoint;
 import Models.Coordinates;
 
 public class ClickMapAdapter extends MouseAdapter {

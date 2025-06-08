@@ -27,13 +27,13 @@ import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 import GUI.SubPanels.ControlPanel;
-import GUI.Utilities.ClickMapAdapter;
-import GUI.Utilities.CustomOfflineFactoryInfo;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
-import GUI.Utilities.PanMouseInputListenerWithLimits;
 import GUI.Utilities.RoutePainter;
-import GUI.Utilities.ZoomMouseWheelListenerCursorWithLimits;
+import GUI.Utilities.Map.ClickMapAdapter;
+import GUI.Utilities.Map.CustomOfflineFactoryInfo;
+import GUI.Utilities.Map.PanMouseInputListenerWithLimits;
+import GUI.Utilities.Map.ZoomMouseWheelListenerCursorWithLimits;
 import Models.Coordinates;
 import RoutingAlgorithm.RaptorBuild;
 
@@ -43,8 +43,7 @@ public class MapWindow
     private MediatorGUI mediator = new MediatorGUI();
     private Set<DefaultWaypoint> waypoints = new HashSet<>();
     private WaypointPainter<DefaultWaypoint> waypointPainter;
-    private DefaultWaypoint startWaypoint;
-    private DefaultWaypoint endWaypoint;    //54.57716, 25.04569
+    //54.57716, 25.04569
     //54.82865, 25.5165
     private GeoPosition minPoint = new GeoPosition(54.57216, 25.04069); // Minimum point
     private GeoPosition maxPoint = new GeoPosition(54.83365, 25.5215); // Maximum point

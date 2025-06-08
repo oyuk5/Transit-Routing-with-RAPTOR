@@ -1,4 +1,4 @@
-package GUI.Utilities;
+package GUI.Utilities.Waypoint;
 
 import java.awt.Color;
 import java.awt.Dimension;
@@ -14,9 +14,11 @@ public class MyWaypoint extends DefaultWaypoint {
 
     private JButton button;
     private Color color;
+    private Coordinates coord;
     
     public MyWaypoint(Coordinates coordinates){
         super(coordinates.getLatitude(), coordinates.getLongitude());
+        this.coord = coordinates;
         button = new JButton();
         button.setSize(24, 24);
         button.setPreferredSize(new Dimension(24, 24));
@@ -27,6 +29,11 @@ public class MyWaypoint extends DefaultWaypoint {
     public MyWaypoint(Coordinates coordinates, Color newColor){
         super(coordinates.getLatitude(), coordinates.getLongitude());
         color = newColor;
+    }
+
+    public Coordinates getCoordinates()
+    {
+        return coord;
     }
 
     public Color getColor()

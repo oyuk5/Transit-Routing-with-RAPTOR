@@ -2,6 +2,7 @@ package GUI.SubPanels.ActionPanels;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.sql.SQLException;
@@ -23,9 +24,15 @@ import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
+import Analysis.Model;
+import Analysis.NormalRandomStrategy;
+import Analysis.RandomPointStrategy;
+import Analysis.UniformRandomStrategy;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
-import GUI.Utilities.MyWaypoint;
+import GUI.Utilities.Modelliing.ModelThread;
+import GUI.Utilities.Waypoint.MyWaypoint;
+import Models.Coordinates;
 import Models.Stop;
 
 public class StopsActionPanel extends ActionPanel {
@@ -128,7 +135,7 @@ public class StopsActionPanel extends ActionPanel {
         JScrollPane scrollPane = new JScrollPane(chosenStopsPanel);
         scrollPane.setAlignmentX(LEFT_ALIGNMENT);
         scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        scrollPane.setPreferredSize(new Dimension(300, 0));
+        scrollPane.setPreferredSize(new Dimension(200, 0));
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         add(scrollPane);
@@ -138,9 +145,52 @@ public class StopsActionPanel extends ActionPanel {
         strategyBox.setAlignmentX(LEFT_ALIGNMENT);
         add(strategyBox);
 
+        
+        ModelThread[] modelThread = new ModelThread[1];
+        modelThread[0] = null;
         add(Box.createVerticalStrut(20));
         JButton modelButton = new JButton("Model");
+        modelButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                // TODO: Add your action code here
+                if(modelThread[0]!=null && modelThread[0].isAlive()){
+                    return;
+                }
+                RandomPointStrategy strat;
+                Coordinates minCoord, maxCoord;
+                try{
+                    minCoord = databaseAdapter.getMinimumCoordinates();
+                    maxCoord = databaseAdapter.getMaximumCoordinates();
+                } catch(Exception er){
+                    System.err.println("Min/maxpoint not found");
+                    return;
+                }
+                
+                if("Uniform".equals(strategyBox.getSelectedItem())){
+                    strat = new UniformRandomStrategy(minCoord, maxCoord);
+                } else if("Normal".equals(strategyBox.getSelectedItem())){
+                    strat = new NormalRandomStrategy(minCoord, maxCoord);
+                } else {
+                    System.err.println("Strategy not specified");
+                    return;
+                }
+                modelThread[0] = new ModelThread(getMediator(), stops, chosenStops, strat);
+                modelThread[0].start();
+            }
+        });
         add(modelButton);
+
+        JButton stopButton = new JButton("Stop");
+        stopButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                if(modelThread[0]!=null && modelThread[0].isAlive()){
+                    modelThread[0].stopRunning();
+                }
+            }
+        });
+        add(stopButton);
     }
 
     private void LoadComboBox(List<Stop> stops, List<Stop> chosenStops) {
@@ -230,10 +280,11 @@ public class StopsActionPanel extends ActionPanel {
         super.onOpen();
         for (Stop stop : stops) {
             if(chosenStops.contains(stop)){
-                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
+                getMediator().getController().addWaypointWIthoutUpdate(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
             } else {
-                getMediator().getController().addWaypoint(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.WHITE));
+                getMediator().getController().addWaypointWIthoutUpdate(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.WHITE));
             }
         }
+        getMediator().getController().updateOverlayPainter();
     };
 }

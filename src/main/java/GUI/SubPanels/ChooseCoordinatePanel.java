@@ -12,8 +12,8 @@ import Models.Coordinates;
 
 import javax.swing.Box;
 
-import GUI.Utilities.MapClickListener;
 import GUI.Utilities.MediatorGUI;
+import GUI.Utilities.Map.MapClickListener;
 
 
 public class ChooseCoordinatePanel extends JPanel implements MapClickListener {

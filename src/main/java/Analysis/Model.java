@@ -26,6 +26,16 @@ public class Model {
         this.database = database;
     }
 
+    public Model(RaptorBuild algorithm, RandomPointStrategy strategy){
+        this.algorithm = algorithm;
+        this.strategy = strategy;
+        this.database = new AnalysisDatabaseAdapter();
+    }
+
+    public AnalysisDatabaseAdapter getDatabase() {
+        return database;
+    }
+
     public HashMap<String, Integer> countStopUsage(int n){
 
         HashMap<String, Integer> res = new HashMap<>();

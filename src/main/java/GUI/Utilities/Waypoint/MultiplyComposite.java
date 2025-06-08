@@ -1,4 +1,4 @@
-package GUI.Utilities;
+package GUI.Utilities.Waypoint;
 
 import java.awt.Composite;
 import java.awt.CompositeContext;
