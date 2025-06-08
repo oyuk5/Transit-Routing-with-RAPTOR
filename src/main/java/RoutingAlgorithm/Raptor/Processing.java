@@ -1,5 +1,6 @@
 package RoutingAlgorithm.Raptor;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -8,12 +9,17 @@ import RoutingAlgorithm.DataModels.JourneySegment;
 import RoutingAlgorithm.DataModels.Records.StopTime;
 import RoutingAlgorithm.DataModels.Records.Trip;
 import RoutingAlgorithm.DataModels.TransitData;
+import RoutingAlgorithm.Utils.CalendarUtil;
 
 public class Processing extends BaseStructures{
     private int startTimeSeconds;
+    private LocalDate travelDate;
+    private CalendarUtil calendarUtil;
 
-    public Processing(int startTimeSeconds) {
+    public Processing(int startTimeSeconds, LocalDate travelDate) {
         this.startTimeSeconds = startTimeSeconds;
+        this.travelDate = travelDate;
+        this.calendarUtil = new CalendarUtil();
     }
 
     public void processRoute(int k, String routeId, Set<String> markedStopsOnRoute) {
@@ -23,6 +29,9 @@ public class Processing extends BaseStructures{
         }
 
         for (Trip trip : tripsOnRoute) {
+             if (!calendarUtil.isTripValidForDate(trip.serviceId(), travelDate)) {
+                continue; 
+            }
             String currentBoardingStopId = null;
             int timeAtBoardingStopBeforeBoarding = INFINITY;
             int actualVehicleDepartureTimeFromBoardingStop = INFINITY;

@@ -1,5 +1,6 @@
 package HeatMap;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import RoutingAlgorithm.DataModels.TransitData;
 import RoutingAlgorithm.DisplayPath.CoordinatePath;
 import RoutingAlgorithm.Raptor.BaseStructures;
 import RoutingAlgorithm.Raptor.RaptorAlgorithm;
+import RoutingAlgorithm.Utils.CalendarUtil;
 import RoutingAlgorithm.Utils.FindStop;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
@@ -21,6 +23,7 @@ public class HeatMap {
     private CoordinatePath coordinatePath;
     private TimeUtils timeUtils;
     private FindStop findStop;
+    private CalendarUtil calendarUtil;
     private final int gridSize = 5;
 
     public HeatMap(TransitData transitData) {
@@ -35,13 +38,15 @@ public class HeatMap {
         this.coordinatePath = new CoordinatePath();
         this.timeUtils = new TimeUtils();
         this.findStop = new FindStop();
+        this.calendarUtil = new CalendarUtil();
     }
 
-    public Map<Coordinates, Integer> generateHeatMap(Coordinates source, String departureTime) {
+    public Map<Coordinates, Integer> generateHeatMap(Coordinates source, String departureDateTime) {
         List<Coordinates> gridPoints = gridMaker.generateGridPoints(gridSize);
         Map<Coordinates, Integer> heatMapData = new HashMap<>();
 
-        departureTime += ":00";
+        String departureTime = calendarUtil.parseTime(departureDateTime);
+        LocalDate departureDate = calendarUtil.parseDate(departureDateTime);
         int startTimeSeconds = timeUtils.timeToSeconds(departureTime);
 
         List<Stop> startStops = TransitData.getInstance().stoplist;
@@ -52,7 +57,7 @@ public class HeatMap {
             startStopTimes.put(stop, departureTimeSec);
         }
 
-        raptorAlgorithm.run(startStopTimes, departureTime);
+        raptorAlgorithm.run(startStopTimes, departureDate);
 
         for (Coordinates destination : gridPoints) {
             int travelTime = -1;
