@@ -1,5 +1,5 @@
 
-package GUI.Utilities;
+package GUI.Utilities.Map;
 
 import org.jxmapviewer.OSMTileFactoryInfo;
 import org.jxmapviewer.viewer.TileFactoryInfo;

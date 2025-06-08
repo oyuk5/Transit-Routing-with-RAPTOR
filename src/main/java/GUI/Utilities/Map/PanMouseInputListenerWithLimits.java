@@ -1,4 +1,4 @@
-package GUI.Utilities;
+package GUI.Utilities.Map;
 
 import org.jxmapviewer.viewer.GeoPosition;
 import org.jxmapviewer.viewer.TileFactory;

@@ -79,12 +79,12 @@ public class RaptorBuild {
                 TransitData.getInstance().allStopIds.add(stop.getStopId());
             }
         }
-         TransitData.getInstance().loadRoutesServingStops();
+        TransitData.getInstance().loadRoutesServingStops();
         FootpathTransfersGenerator footpathTransfersGenerator = new FootpathTransfersGenerator();
-         TransitData.getInstance().footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.getInstance().stopsData);
+        TransitData.getInstance().footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(TransitData.getInstance().stopsData);
         Map<String, List<StopTime>> stopTimesByTripIdMap = TransitData.getInstance().loadStopTimesGroupedByTrip();
         Map<String, String> tripIdToRouteIdMap = TransitData.getInstance().loadTripToRouteMapping();
-         TransitData.getInstance().loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
+        TransitData.getInstance().loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
 
     }
     

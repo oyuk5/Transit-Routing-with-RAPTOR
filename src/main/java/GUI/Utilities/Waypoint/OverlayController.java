@@ -1,15 +1,22 @@
-package GUI.Utilities;
+package GUI.Utilities.Waypoint;
 
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.WaypointPainter;
+
+import GUI.Utilities.MediatorGUI;
+
+import GUI.Utilities.Waypoint.MyWaypoint;
+
+import GUI.Utilities.Waypoint.MyWaypointRenderer;
 
 public class OverlayController {
 
@@ -22,18 +29,21 @@ public class OverlayController {
     }
 
     private Map<String, MyWaypoint> waypointDictionary ;
-    private Painter<JXMapViewer> additionalPainter;
+    private List<Painter<JXMapViewer>> additionalPainter;
     private MediatorGUI mediator;
 
     public OverlayController(MediatorGUI mediator){
         this.mediator = mediator;
         waypointDictionary = new HashMap<>();
-        additionalPainter = new NullPainter();
+        additionalPainter = new ArrayList<>();
     }
 
+    public void addWaypointWIthoutUpdate(String stopId, MyWaypoint newWaypoint){
+        waypointDictionary.put(stopId, newWaypoint);
+    }
 
-    public void addWaypoint(String stopId, MyWaypoint neWaypoint){
-        waypointDictionary.put(stopId, neWaypoint);
+    public void addWaypoint(String stopId, MyWaypoint newWaypoint){
+        waypointDictionary.put(stopId, newWaypoint);
         updateOverlayPainter();
     }
 
@@ -42,25 +52,37 @@ public class OverlayController {
         updateOverlayPainter();
     }
 
-    public void setAdditionalPainter(Painter<JXMapViewer> newAdditionPainter){
-        additionalPainter = newAdditionPainter;
+    public void clearAdditionalPainters(){
+        additionalPainter = new ArrayList<>();
         updateOverlayPainter();
     }
 
-    public Painter<JXMapViewer> getAdditionalPainter(){
+    public void setAdditionalPainter(Painter<JXMapViewer> newAdditionPainter){
+        clearAdditionalPainters();
+        additionalPainter.add(newAdditionPainter);
+        updateOverlayPainter();
+    }
+
+    public void addAdditionalPainter(Painter<JXMapViewer> newAdditionPainter){
+        additionalPainter.add(newAdditionPainter);
+        updateOverlayPainter();
+    }
+    public void addAdditionalPainterwithoutUpdate(Painter<JXMapViewer> newAdditionPainter){
+        additionalPainter.add(newAdditionPainter);
+    }
+
+    public List<Painter<JXMapViewer>> getAdditionalPainter(){
         return additionalPainter;
     }
 
     public void clearOverlayPainter(){
         waypointDictionary.clear();
-        additionalPainter = new NullPainter();
-        updateOverlayPainter();
+        clearAdditionalPainters();
     }
 
-    private void updateOverlayPainter(){
+    public void updateOverlayPainter(){
 
-        List<Painter<JXMapViewer>> painters = new ArrayList<Painter<JXMapViewer>>();
-        painters.add(additionalPainter);
+        List<Painter<JXMapViewer>> painters = additionalPainter;
 
         WaypointPainter<MyWaypoint> waypointPainter = new WaypointPainter<MyWaypoint>();
         waypointPainter.setRenderer(new MyWaypointRenderer());

@@ -2,6 +2,8 @@ package GUI.Utilities;
 
 import org.jxmapviewer.JXMapViewer;
 
+import GUI.Utilities.Map.ClickMapAdapter;
+import GUI.Utilities.Waypoint.OverlayController;
 import RoutingAlgorithm.RaptorBuild;
 
 public class MediatorGUI {

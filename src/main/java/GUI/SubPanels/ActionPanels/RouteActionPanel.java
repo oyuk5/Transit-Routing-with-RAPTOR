@@ -24,9 +24,9 @@ import Models.Route.RouteStepRide;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
-import GUI.Utilities.MyWaypoint;
-import GUI.Utilities.OverlayController;
 import GUI.Utilities.RoutePainter;
+import GUI.Utilities.Waypoint.MyWaypoint;
+import GUI.Utilities.Waypoint.OverlayController;
 import RoutingAlgorithm.RaptorBuild;
 
 public class RouteActionPanel extends ActionPanel {
