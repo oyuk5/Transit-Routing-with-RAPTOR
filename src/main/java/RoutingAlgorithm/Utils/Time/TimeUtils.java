@@ -13,7 +13,7 @@ public class TimeUtils {
             int seconds = Integer.parseInt(parts[2]);
             return hours * 3600 + minutes * 60 + seconds;
         } catch (Exception e) {
-            System.err.println("Not possible to retrieve seconds from time" + timeStr + " - " + e.getMessage());
+            //System.err.println("Not possible to retrieve seconds from time" + timeStr + " - " + e.getMessage());
             return INFINITY;
         }
     }

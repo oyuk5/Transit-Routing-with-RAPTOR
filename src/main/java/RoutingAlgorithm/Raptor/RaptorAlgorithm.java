@@ -1,5 +1,6 @@
 package RoutingAlgorithm.Raptor;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -26,10 +27,13 @@ public class RaptorAlgorithm extends BaseStructures {
     private ExecutorService routeProcessingThreadPool;
     private final int NUM_THREADS = Runtime.getRuntime().availableProcessors();
     private static boolean ENABLE_MULTITHREADING = true;
-    public static void setMultithreadingEnabled(boolean enabled ){
+    private LocalDate travelDate;
+
+    public static void setMultithreadingEnabled(boolean enabled) {
         ENABLE_MULTITHREADING = enabled;
         System.out.println("Multithreading " + (enabled ? "enabled" : "disabled"));
     }
+
     public static boolean isMultithreadingEnabled() {
         return ENABLE_MULTITHREADING;
     }
@@ -41,12 +45,11 @@ public class RaptorAlgorithm extends BaseStructures {
         this.routeProcessingThreadPool = Executors.newFixedThreadPool(NUM_THREADS);
     }
 
-    public void run(HashMap<Stop, Integer> stopTimes, String departureTime) {
+    public void run(HashMap<Stop, Integer> stopTimes, LocalDate travelDate) {
         // Start timing the entire algorithm
         long algorithmStartTime = System.currentTimeMillis();
-
+        this.travelDate = travelDate;
         BaseStructures.clearData();
-        this.startTimeSeconds = timeUtils.timeToSeconds(departureTime);
 
         initialize(stopTimes);
 
@@ -114,10 +117,10 @@ public class RaptorAlgorithm extends BaseStructures {
 
             Future<?> future = routeProcessingThreadPool.submit(() -> {
                 try {
-                    Processing processing = new Processing(startTimeSeconds);
+                    Processing processing = new Processing(startTimeSeconds, travelDate);
                     processing.processRoute(k, routeId, markedStopsOnThisRoute);
                 } catch (Exception e) {
-                    System.err.println("Error processing route " + routeId + ": " + e.getMessage());
+                    //System.err.println("Error processing route " + routeId + ": " + e.getMessage());
                 }
             });
 
@@ -133,7 +136,8 @@ public class RaptorAlgorithm extends BaseStructures {
         }
 
         long endTime = System.currentTimeMillis();
-        System.out.println("Processed " + routesToProcess.size() + " routes in parallel: " + (endTime - startTime) + "ms");
+        System.out.println(
+                "Processed " + routesToProcess.size() + " routes in parallel: " + (endTime - startTime) + "ms");
     }
 
     private void processRoutesSingleThreaded(int k, Map<String, Set<String>> routesToProcess) {
@@ -143,12 +147,13 @@ public class RaptorAlgorithm extends BaseStructures {
             String routeId = entry.getKey();
             Set<String> markedStopsOnThisRoute = entry.getValue();
 
-            Processing processing = new Processing(startTimeSeconds);
+            Processing processing = new Processing(startTimeSeconds, travelDate);
             processing.processRoute(k, routeId, markedStopsOnThisRoute);
         }
 
         long endTime = System.currentTimeMillis();
-        System.out.println("Processed " + routesToProcess.size() + " routes sequentially: " + (endTime - startTime) + "ms");
+        System.out.println(
+                "Processed " + routesToProcess.size() + " routes sequentially: " + (endTime - startTime) + "ms");
     }
 
     private void shutdownThreadPool() {
@@ -169,7 +174,6 @@ public class RaptorAlgorithm extends BaseStructures {
     private void initialize(HashMap<Stop, Integer> stopTimes) throws IllegalArgumentException {
         Map<String, Integer> initialTimes = new HashMap<>();
         System.err.println(TransitData.getInstance().allStopIds.size() + " stops found in transit data");
-
 
         // Pre-populate all stops with INFINITY time
         for (String stopId : TransitData.getInstance().allStopIds) {

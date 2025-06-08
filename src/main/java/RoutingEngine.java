@@ -83,20 +83,9 @@ public class RoutingEngine {
                         continue;
                     }
                     try {
-                        // Run algorithm
-                        // RouteResult routeResult = algorithm.run(sourcePoint, destinationPoint,
-                        // startTime);
 
                         RouteResult routeResult = raptorBuild.run(sourcePoint, destinationPoint, startTime);
-                        /*
-                         * //Example of a route result for testing purposes
-                         * RouteResult routeResult = new RouteResult();
-                         * routeResult.addRouteStep(new RouteStepWalk(new Coordinates(3, 3), 1,
-                         * "08:30"));
-                         * routeResult.addRouteStep(new RouteStepRide(new Coordinates(2, 2), 6, "08:35",
-                         * "Hoofdstraat", new RouteInfo("My Bus Company", "5", "Bus Number 5",
-                         * "Naar Hoofdstraat")));
-                         */
+
                         sendOk(routeResult.toJSON());
                         continue;
                     } catch (Exception e) {

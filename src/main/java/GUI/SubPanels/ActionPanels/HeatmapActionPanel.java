@@ -48,7 +48,7 @@ public class HeatmapActionPanel extends ActionPanel {
 
                 TransitData transitData = TransitData.getInstance();
                 HeatMap heatMap = new HeatMap(transitData);
-                Map<Coordinates, Integer> heatmapData = heatMap.generateHeatMap(coordinates, "08:00");
+                Map<Coordinates, Integer> heatmapData = heatMap.generateHeatMap(coordinates, "20240506 08:00");
 
                 HeatmapOverlayPanel overlayPanel = new HeatmapOverlayPanel();
                 overlayPanel.setHeatmapData(heatmapData);
