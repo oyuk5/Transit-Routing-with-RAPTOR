@@ -3,7 +3,9 @@ package GUI.Utilities.Modelliing;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 import org.*;
@@ -13,7 +15,7 @@ import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
 
 import Analysis.Model;
-import Analysis.RandomPointStrategy;
+import Analysis.RandomPoint.PointStrategy;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.Waypoint.MyWaypoint;
 import Models.Coordinates;
@@ -28,12 +30,12 @@ public class ModelThread extends Thread {
     private MediatorGUI mediator;
     private List<Stop> allStops;
     private List<Stop> closedStops;
-    private RandomPointStrategy strategy;
+    private PointStrategy strategy;
     private Model model;
     private HashMap<String, Integer> count;
     private Random random = new Random();
 
-    public ModelThread(MediatorGUI mediatorGUI,List<Stop> allStops, List<Stop> closedStops, RandomPointStrategy strategy){
+    public ModelThread(MediatorGUI mediatorGUI,List<Stop> allStops, List<Stop> closedStops, PointStrategy strategy){
         this.mediator = mediatorGUI;
         this.strategy = strategy;
         this.allStops = allStops;
@@ -83,15 +85,20 @@ public class ModelThread extends Thread {
 
     public void stopRunning() {
         running = false;
-        
-        for(Stop stop:allStops){
-            if(closedStops.contains(stop)){
-                mediator.getController().addWaypointWIthoutUpdate(stop.getStopId(), new MyWaypoint(stop.getCoordinates(), Color.BLACK));
-            } else {
-                recolor(stop.getName(), stop.getCoordinates(), count.get(stop.getStopId()));
-            }
+    }
+
+    public void printCount(){
+        Map<String, Integer> sortedMap = count.entrySet()
+            .stream()
+            .sorted(Map.Entry.comparingByValue()) // Use .reversed() for descending
+            .collect(
+                LinkedHashMap::new,
+                (m, e) -> m.put(e.getKey(), e.getValue()),
+                LinkedHashMap::putAll
+            );
+        for (String stopId : sortedMap.keySet()) {    
+            System.err.println("StopId: " + stopId + ", usage count: " + count.get(stopId));
         }
-       
     }
 
      private void countRoute(HashMap<String, Integer> info, RouteResult route){

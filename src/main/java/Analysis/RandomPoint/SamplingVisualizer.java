@@ -1,7 +1,9 @@
-package Analysis;
+package Analysis.RandomPoint;
 import javax.swing.*;
 
+import Analysis.AnalysisDatabaseAdapter;
 import Models.Coordinates;
+import Models.Stop;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -12,15 +14,13 @@ public class SamplingVisualizer extends JPanel {
 
     private static final int PANEL_SIZE = 400;
     private static final int NUM_POINTS = 100000;
-    private static final double SQUARE_SIZE = 2.0;
-    private static final double STD_DEV = 0.3;
 
     private double minLat, minLon, maxLat, maxLon,centerLat, centerLon;
-    private RandomPointStrategy strategy;
+    private PointStrategy strategy;
     
     private final List<Point2D> points = new ArrayList<>();
 
-    public SamplingVisualizer(Coordinates minPoint, Coordinates maxPoint, RandomPointStrategy strat) {
+    public SamplingVisualizer(Coordinates minPoint, Coordinates maxPoint, PointStrategy strat) {
         // Generate the points
 
         this.minLat = minPoint.getLatitude();
@@ -63,9 +63,21 @@ public class SamplingVisualizer extends JPanel {
     public static void main(String[] args) {
         JFrame frame = new JFrame("Center-Biased Sampling");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        Coordinates minCoord = new Coordinates(1, 3);
-        Coordinates maxCoord = new Coordinates(5, 15);
-        frame.add(new SamplingVisualizer(minCoord, maxCoord, new NormalRandomStrategy(minCoord, maxCoord)));
+        
+        
+        
+        
+        try {
+            AnalysisDatabaseAdapter adapter = new AnalysisDatabaseAdapter();
+            Coordinates minCoord = adapter.getMinimumCoordinates();
+            Coordinates maxCoord = adapter.getMaximumCoordinates();
+            List<Stop> stoplist = adapter.getStops();
+            frame.add(new SamplingVisualizer(minCoord, maxCoord, new NormalRandomStrategy(minCoord, maxCoord, 0.15)));
+            //frame.add(new SamplingVisualizer(adapter.getMinimumCoordinates(), adapter.getMaximumCoordinates(), new UniformStopStrategy(stoplist, 0.01)));
+        } catch (Exception e) {
+            // TODO: handle exception
+        }
+        
         frame.pack();
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
