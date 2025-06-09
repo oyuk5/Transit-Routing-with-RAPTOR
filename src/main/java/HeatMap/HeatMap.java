@@ -24,7 +24,7 @@ public class HeatMap {
     private TimeUtils timeUtils;
     private FindStop findStop;
     private CalendarUtil calendarUtil;
-    private final int gridSize = 5;
+    private final int gridSize = 20; 
 
     public HeatMap(TransitData transitData) {
         this.transitData = transitData;
