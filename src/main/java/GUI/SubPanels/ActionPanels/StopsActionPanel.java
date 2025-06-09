@@ -33,6 +33,7 @@ import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.Modelliing.ModelThread;
 import GUI.Utilities.Waypoint.MyWaypoint;
+import GUI.Utilities.Waypoint.OverlayController;
 import Models.Coordinates;
 import Models.Stop;
 
@@ -43,6 +44,8 @@ public class StopsActionPanel extends ActionPanel {
     private JPanel chosenStopsPanel;
     private RaptorBuild finder;
     private List<Stop> stops;
+    private Map<String, MyWaypoint> waypoints = null;
+    private List<Painter<JXMapViewer>> points = null;
 
     public StopsActionPanel(MediatorGUI mediator) {
         super(mediator);
@@ -135,14 +138,16 @@ public class StopsActionPanel extends ActionPanel {
         chosenStopsPanel.setAlignmentX(LEFT_ALIGNMENT);
         JScrollPane scrollPane = new JScrollPane(chosenStopsPanel);
         scrollPane.setAlignmentX(LEFT_ALIGNMENT);
-        scrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        scrollPane.setPreferredSize(new Dimension(200, 0));
+        scrollPane.setMaximumSize(new Dimension(200, 300));
+        scrollPane.setPreferredSize(new Dimension(200, 300));
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setAlignmentX(LEFT_ALIGNMENT);
         add(scrollPane);
 
         String[] strategyNames = {"Uniform Map", "Normal Map", "Uniform Stop"};
         JComboBox<String> strategyBox = new JComboBox<>(strategyNames);
+        strategyBox.setMaximumSize(new Dimension(200,20));
         strategyBox.setAlignmentX(LEFT_ALIGNMENT);
         add(strategyBox);
 
@@ -150,11 +155,11 @@ public class StopsActionPanel extends ActionPanel {
         ModelThread[] modelThread = new ModelThread[1];
         modelThread[0] = null;
         add(Box.createVerticalStrut(20));
+
         JButton modelButton = new JButton("Model");
         modelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
-                // TODO: Add your action code here
                 if(modelThread[0]!=null && modelThread[0].isAlive()){
                     return;
                 }
@@ -182,7 +187,10 @@ public class StopsActionPanel extends ActionPanel {
                 modelThread[0].start();
             }
         });
+        modelButton.setMinimumSize(new Dimension(100,20));
+        modelButton.setMaximumSize(new Dimension(100,20));
         add(modelButton);
+        add(Box.createVerticalStrut(5));
 
         JButton stopButton = new JButton("Stop");
         stopButton.addActionListener(new ActionListener() {
@@ -200,7 +208,51 @@ public class StopsActionPanel extends ActionPanel {
                 }
             }
         });
+        stopButton.setMinimumSize(new Dimension(100,20));
+        stopButton.setMaximumSize(new Dimension(100,20));
         add(stopButton);
+        add(Box.createVerticalStrut(5));
+        
+        OverlayController overlay = getMediator().getController();
+        JButton wayButton = new JButton("Waypoints");
+        wayButton.addActionListener(new ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                if(waypoints == null){
+                    waypoints = new HashMap<String, MyWaypoint>(overlay.getWaypoints());
+                    overlay.clearWaypoints();
+                } else {
+                    overlay.setWaypoints(waypoints);
+                    waypoints = null;
+                }
+                overlay.updateOverlayPainter();
+            }
+        });
+        wayButton.setMinimumSize(new Dimension(100,20));
+        wayButton.setMaximumSize(new Dimension(100,20));
+        add(wayButton);
+        add(Box.createVerticalStrut(5));
+
+        JButton randomButton = new JButton("Points");
+        randomButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                if(points == null){
+                    points = overlay.getAdditionalPainter();
+                    overlay.clearAdditionalPainters();
+                } else {
+                    for(Painter<JXMapViewer> p : points){
+                        overlay.addAdditionalPainterwithoutUpdate(p);
+                    }  
+                    points = null;
+                }
+                overlay.updateOverlayPainter();
+            }
+        });
+        randomButton.setMinimumSize(new Dimension(100,20));
+        randomButton.setMaximumSize(new Dimension(100,20));
+        add(randomButton);
+        add(Box.createVerticalStrut(5));
+        
     }
 
     private void LoadComboBox(List<Stop> stops, List<Stop> chosenStops) {
@@ -261,7 +313,7 @@ public class StopsActionPanel extends ActionPanel {
             tile.add(Box.createHorizontalStrut(10));
             tile.add(openButton);
             tile.setAlignmentX(LEFT_ALIGNMENT);
-            tile.setMaximumSize(new Dimension(200, 30));
+            tile.setMaximumSize(new Dimension(180, 30));
             chosenStopsPanel.add(tile);
         }
         chosenStopsPanel.revalidate();
