@@ -57,7 +57,7 @@ public class Analysis {
         }
         System.err.println("Minimum and maximum points found");
 
-        int n = 10000;
+        int n = 100000;
         //changeable aspect
         RaptorAlgorithm.setMultithreadingEnabled(true);
         HashMap<String, Integer> total = new HashMap<>();

@@ -47,9 +47,18 @@ public class OverlayController {
         updateOverlayPainter();
     }
 
-    public void clearWaypoint(String stopId){
-        waypointDictionary.remove(stopId);
+    public void clearWaypoints(){
+        waypointDictionary.clear();
         updateOverlayPainter();
+    }
+
+    public void setWaypoints(Map<String, MyWaypoint> dict){
+        waypointDictionary = new HashMap<>(dict);
+        updateOverlayPainter();
+    }
+
+    public Map<String, MyWaypoint> getWaypoints(){
+        return waypointDictionary;
     }
 
     public void clearAdditionalPainters(){
@@ -82,9 +91,10 @@ public class OverlayController {
 
     public void updateOverlayPainter(){
 
-        List<Painter<JXMapViewer>> painters = additionalPainter;
+        // Create a new list to combine additional painters and the waypoint painter
+        List<Painter<JXMapViewer>> painters = new ArrayList<>(additionalPainter);
 
-        WaypointPainter<MyWaypoint> waypointPainter = new WaypointPainter<MyWaypoint>();
+        WaypointPainter<MyWaypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setRenderer(new MyWaypointRenderer());
         waypointPainter.setWaypoints(new java.util.HashSet<>(waypointDictionary.values()));
         painters.add(waypointPainter);

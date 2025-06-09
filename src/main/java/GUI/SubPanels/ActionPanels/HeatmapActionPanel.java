@@ -75,7 +75,7 @@ public class HeatmapActionPanel extends ActionPanel {
                     startStopTimes.put(stop, departureTimeSec);
                 }
                 raptorAlgorithm.run(startStopTimes, departureDate);
-                System.out.println("RAPTOR completed - extracting stop arrival times...");
+                System.out.println("RAPTOR finished");
 
                 Map<Stop, Integer> stopArrivalTimes = new HashMap<>();
                 int startTime = timeUtils.timeToSeconds(departureTime);
@@ -139,7 +139,6 @@ public class HeatmapActionPanel extends ActionPanel {
                         g.drawString("Bus stops: " + stopArrivalTimes.size(), 10, 20);
                     }
                 };
-                
                 mapViewer.setOverlayPainter(stopHeatmapPainter);
                 mapViewer.repaint();
                 
