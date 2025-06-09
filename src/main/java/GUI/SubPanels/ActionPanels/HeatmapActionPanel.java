@@ -135,8 +135,6 @@ public class HeatmapActionPanel extends ActionPanel {
                                 g.fillOval(x - i, y - i, i * 2, i * 2);
                             }
                         }
-                        
-                        // Student debugging
                         g.setColor(Color.BLACK);
                         g.drawString("Bus stops: " + stopArrivalTimes.size(), 10, 20);
                     }
