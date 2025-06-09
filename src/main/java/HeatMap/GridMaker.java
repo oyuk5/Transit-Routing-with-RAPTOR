@@ -14,7 +14,7 @@ public class GridMaker {
         this.leftAngleCoordinates = databaseAdapter.getMinimumCoordinates();
         this.rightAngleCoordinates = databaseAdapter.getMaximumCoordinates();
     }
-    protected List<Coordinates> generateGridPoints(int gridSize) {
+    public List<Coordinates> generateGridPoints(int gridSize) {
         List<Coordinates> points = new ArrayList<>();
         
         double latStep = (rightAngleCoordinates.getLatitude() - leftAngleCoordinates.getLatitude()) / (gridSize - 1);

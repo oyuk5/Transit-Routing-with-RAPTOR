@@ -16,7 +16,7 @@ import RoutingAlgorithm.Utils.CalendarUtil;
 import RoutingAlgorithm.Utils.FindStop;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
-public class HeatMap {
+public class HeatMapCreator {
     private TransitData transitData;
     private GridMaker gridMaker;
     private RaptorAlgorithm raptorAlgorithm;
@@ -24,9 +24,9 @@ public class HeatMap {
     private TimeUtils timeUtils;
     private FindStop findStop;
     private CalendarUtil calendarUtil;
-    private final int gridSize = 20; 
+    private final int gridSize = 25; 
 
-    public HeatMap(TransitData transitData) {
+    public HeatMapCreator(TransitData transitData) {
         this.transitData = transitData;
         try {
             this.gridMaker = new GridMaker();

@@ -1,41 +1,50 @@
 package GUI.SubPanels.ActionPanels;
 
-import javax.swing.*;
+import java.awt.Dimension;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Locale;
 
-import org.jxmapviewer.JXMapViewer;
-import org.jxmapviewer.painter.CompoundPainter;
-import org.jxmapviewer.viewer.DefaultWaypoint;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.JSpinner.DateEditor;
+import javax.swing.JTextField;
+import javax.swing.SpinnerDateModel;
+
 import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.Waypoint;
-import org.jxmapviewer.viewer.WaypointPainter;
-import org.jxmapviewer.painter.Painter;
 
-
-import Models.Coordinates;
-import Models.Route.RouteResult;
-import Models.Route.RouteStep;
-import Models.Route.RouteStepRide;
 import GUI.SubPanels.ChooseCoordinatePanel;
 import GUI.Utilities.DatabaseAdapterGUI;
 import GUI.Utilities.MediatorGUI;
 import GUI.Utilities.RoutePainter;
 import GUI.Utilities.Waypoint.MyWaypoint;
 import GUI.Utilities.Waypoint.OverlayController;
+import Models.Coordinates;
+import Models.Route.RouteResult;
+import Models.Route.RouteStep;
+import Models.Route.RouteStepRide;
 import RoutingAlgorithm.RaptorBuild;
+import com.toedter.calendar.JDateChooser;
+import GUI.SubPanels.DatePicker;
+import GUI.SubPanels.TimePicker;
+import java.util.Date;
 
 public class RouteActionPanel extends ActionPanel {
     private JLabel statusLabel;
-    private RaptorBuild finder;
+    private RaptorBuild raptorBuild;
 
     public RouteActionPanel(MediatorGUI mediator) {
         super(mediator);
-        finder = mediator.getRaptorBuild();
+        raptorBuild = mediator.getRaptorBuild();
     }
 
     @Override
@@ -46,11 +55,10 @@ public class RouteActionPanel extends ActionPanel {
     @Override
     public void initComponents() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        
-        
+
         // Route Planning section
         add(Box.createVerticalStrut(20));
-        
+
         JPanel routePanel = new JPanel();
         routePanel.setLayout(new BoxLayout(routePanel, BoxLayout.Y_AXIS));
         routePanel.setBorder(BorderFactory.createTitledBorder("Route Planning"));
@@ -73,93 +81,58 @@ public class RouteActionPanel extends ActionPanel {
 
         add(Box.createVerticalStrut(10)); // spacing
 
-        
-        JLabel timeLabel = new JLabel("Departure time:");
-        timeLabel.setAlignmentX(LEFT_ALIGNMENT);
-        routePanel.add(timeLabel);
+        DatePicker datePicker = new DatePicker();
+        routePanel.add(datePicker);
 
-        
-        JTextField timeTextField = new JTextField(15);
-        timeTextField.setMaximumSize(timeTextField.getPreferredSize());
-        timeTextField.setAlignmentX(LEFT_ALIGNMENT);
-        routePanel.add(timeTextField);
+        TimePicker timePicker = new TimePicker();
+        routePanel.add(timePicker);
 
         routePanel.add(Box.createVerticalStrut(20));
 
         JButton planRouteButton = new JButton("Plan Route");
 
-        timeTextField.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    planRouteButton.doClick();
-                }
-            }
-        });
-
         planRouteButton.setAlignmentX(LEFT_ALIGNMENT);
         planRouteButton.addActionListener(e -> {
             Coordinates startCoordinates = startCoordinatePanel.getCoordinates();
             Coordinates endCoordinates = endCoordinatePanel.getCoordinates();
-            String timeString = timeTextField.getText();
-            if(startCoordinates == null || endCoordinates == null) {
+
+            if (startCoordinates == null || endCoordinates == null) {
                 showError("Please select valid coordinates.");
-            } if(!checkTime(timeString)){
-                showError("Time needs to be in XX:XX format");
-            } else {
-                String modifiedTimeString = timeString + ":00";
-                planRoute(startCoordinates, endCoordinates, modifiedTimeString);
+                return;
             }
+
+            Date selectedDate = datePicker.getSelectedDate();
+            if (selectedDate == null) {
+                showError("Please select a departure date.");
+                return;
+            }
+            String dateString = new SimpleDateFormat("yyyyMMdd").format(selectedDate);
+
+            Date selectedTime = timePicker.getSelectedTime();
+            String timeString = new SimpleDateFormat("HH:mm").format(selectedTime);
+
+            String dateTimeString = dateString + " " + timeString;
+
+            planRoute(startCoordinates, endCoordinates, dateTimeString);
         });
         routePanel.add(planRouteButton);
-
-
 
         add(routePanel);
     }
 
-    
-
     private void planRoute(Coordinates start, Coordinates end, String departureTime) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         try {
-           
-            RouteResult result = finder.run(start, end, departureTime);
+
+            RouteResult result = raptorBuild.run(start, end, departureTime);
             System.out.println(result.toString());
             drawRoute(start, result);
         } catch (Exception e) {
             showError("Error planning route: " + e.getMessage());
         }
     }
-    private void showError(String message) {
-        JOptionPane.showMessageDialog(this,
-            message,
-            "Error",
-            JOptionPane.ERROR_MESSAGE);
-    }
 
-    private boolean checkTime(String time){
-        String[] splitTimes = time.split(":");
-        if (splitTimes.length!=2) {
-            return false;
-        }
-        try {
-            int hours = Integer.parseInt(splitTimes[0]);
-            int min = Integer.parseInt(splitTimes[1]);
-            if(!(hours>=0&&hours<24)){
-                return false;
-            }
-            if(!(min>=0&&min<60)){
-                return false;
-            }
-        } catch (Exception e) {
-            return false;
-        }
-        return true;
-    }
-
-
-    public void drawRoute(Coordinates startingCoordinates, RouteResult result){
+    public void drawRoute(Coordinates startingCoordinates, RouteResult result) {
         MediatorGUI mediator = getMediator();
         OverlayController overlay = mediator.getController();
         List<GeoPosition> track = new ArrayList<>();
@@ -170,13 +143,13 @@ public class RouteActionPanel extends ActionPanel {
         overlay.addWaypoint(String.valueOf(0), new MyWaypoint(startingCoordinates));
         Coordinates previousCoordinates = startingCoordinates;
         int count = 1;
-        for (RouteStep step: result.getList()){
+        for (RouteStep step : result.getList()) {
             Coordinates nextCoord = step.getTo();
             overlay.addWaypoint(String.valueOf(count), new MyWaypoint(nextCoord));
 
-            if(step.getMode().equals("ride")){
-                //add track marshrut
-                addRideTrack(track, previousCoordinates, (RouteStepRide)step);
+            if (step.getMode().equals("ride")) {
+                // add track marshrut
+                addRideTrack(track, previousCoordinates, (RouteStepRide) step);
             }
             track.add(new GeoPosition(nextCoord.getLatitude(), nextCoord.getLongitude()));
             previousCoordinates = nextCoord;
@@ -188,12 +161,12 @@ public class RouteActionPanel extends ActionPanel {
         overlay.setAdditionalPainter(routePainter);
     }
 
-    private void addRideTrack(List<GeoPosition> track, Coordinates start, RouteStepRide step){
+    private void addRideTrack(List<GeoPosition> track, Coordinates start, RouteStepRide step) {
         DatabaseAdapterGUI database = getMediator().getDatabase();
         Coordinates finish = step.getTo();
         String trackId = step.getTripId();
         List<Coordinates> coordinates = database.getCoordinatesOnRoute(trackId, start, finish);
-        for(Coordinates coord: coordinates){
+        for (Coordinates coord : coordinates) {
             track.add(new GeoPosition(coord.getLatitude(), coord.getLongitude()));
         }
 
@@ -204,7 +177,7 @@ public class RouteActionPanel extends ActionPanel {
         super.clearComponents();
     }
 
-    public void onOpen(){
+    public void onOpen() {
         super.onOpen();
     };
 }
