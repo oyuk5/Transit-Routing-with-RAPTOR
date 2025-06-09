@@ -71,13 +71,13 @@ public class HeatmapActionPanel extends ActionPanel {
         drawHeatmapButton.addActionListener(e -> {
             Coordinates coordinates = coordinatePanel.getCoordinates();
             if (coordinates == null) {
-                System.out.println("Please select valid coordinates.");
+                showError("Please select valid coordinates.");
             } else {
                 System.out.println("Drawing heatmap from " + coordinates);
 
                 Date selectedDate = datePicker.getSelectedDate();
                 if (selectedDate == null) {
-                    System.out.println("Please select a departure date.");
+                    showError("Please select a departure date.");
                     return;
                 }
                 String dateString = new SimpleDateFormat("yyyyMMdd").format(selectedDate);
