@@ -54,7 +54,7 @@ public class RaptorBuild {
         for (Stop stop : startStops) {
             int departureTimeSec = (int) (timeUtils.timeToSeconds(departureTime)
                     + findStop.CalculateWalkToStop(stop, source.getLatitude(), source.getLongitude()));
-            startStopTimes.put(stop, departureTimeSec);
+            startStopTimes.put(stop, departureTimeSec);//takes into account both time to get to bus station and time until next bus arrives
         }
         Display displayPath = new Display();
 

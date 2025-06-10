@@ -57,6 +57,7 @@ public class StopsActionPanel extends ActionPanel {
         return "Activate/Deactivate Stops";
     }
 
+    //GUI  for closing bus stops button
     @Override
     public void initComponents() {
         stopNames = new ArrayList<>();

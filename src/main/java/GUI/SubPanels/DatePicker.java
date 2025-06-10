@@ -8,6 +8,7 @@ import java.util.Locale;
 public class DatePicker extends JPanel {
     private final JDateChooser dateChooser;
 
+    //Functionality for selecting the date
     public DatePicker() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         JLabel label = new JLabel("Departure date:");
