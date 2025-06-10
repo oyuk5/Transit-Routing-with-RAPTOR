@@ -38,7 +38,7 @@ public class RouteResult {
             result += steps.get(i).toString() + "\n";
         }
         RouteStep last = steps.get(steps.size()-1);
-        result += "Arrive at "+ last.getTo().toString() +" at "+ finalPoint(last.getStartTime(), last.getDuration());
+        result += "At " + finalPoint(last.getStartTime(), last.getDuration())+ " arrive to final destination.";
         return result;
     }
 
