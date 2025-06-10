@@ -140,7 +140,6 @@ public class TransitData {
     }
 
     private void loadAllTripToServiceMapping() {
-        System.err.println("Loading all trip to service mappings...");
         
         String query = "SELECT trip_id, service_id FROM trips";
         
@@ -150,8 +149,6 @@ public class TransitData {
                 String serviceId = rs.getString("service_id");
                 tripToServiceMap.put(tripId, serviceId);
             }
-            System.err.println("Loaded " + tripToServiceMap.size() + " trip-service mappings total");
-            
         } catch (Exception e) {
             System.err.println("Error loading all trip to service mappings: " + e.getMessage());
         }
