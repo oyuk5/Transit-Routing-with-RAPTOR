@@ -62,7 +62,7 @@ public class JourneySegment {
                     + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at stop ["
                     + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
         } else {
-            return "Board at [" + previousStopId + "] (after "
+            return "Board bus  [" + previousStopId + "] (after "
                     + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at ["
                     + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
         }

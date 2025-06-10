@@ -12,7 +12,6 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
-import GUI.Utilities.GUIRouteDisplayer;
 import org.jxmapviewer.viewer.GeoPosition;
 
 import GUI.SubPanels.ChooseCoordinatePanel;
@@ -33,7 +32,6 @@ import java.util.Date;
 public class RouteActionPanel extends ActionPanel {
     private JLabel statusLabel;
     private RaptorBuild raptorBuild;
-    private GUIRouteDisplayer routeDisplayer;
 
     public RouteActionPanel(MediatorGUI mediator) {
         super(mediator);
@@ -116,19 +114,12 @@ public class RouteActionPanel extends ActionPanel {
     private void planRoute(Coordinates start, Coordinates end, String departureTime, JPanel routePanel) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         try {
-            GUIRouteDisplayer.getInstance().resetFinalPath();
             RouteResult result = raptorBuild.run(start, end, departureTime);
             System.out.println(result.toString());
             drawRoute(start, result);
-            String resultPath;
-            if(GUIRouteDisplayer.getInstance().getFinalPath() == ""){
-                resultPath = "There is no bus running, walk from startpoint to endpoint.";
-            } else {
-                resultPath = GUIRouteDisplayer.getInstance().getFinalPath();
-            }
 
             JOptionPane.showMessageDialog(routePanel,
-                    "<html><div style='width:500px'>" + resultPath.replaceAll("\n", "<br>") + "</div></html>",
+                    "<html><div style='width:500px'>" + result.toString().replaceAll("\n", "<br>") + "</div></html>",
                     "Final Path",
                     JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
