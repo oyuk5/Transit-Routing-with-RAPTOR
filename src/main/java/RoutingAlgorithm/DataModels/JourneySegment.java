@@ -52,6 +52,22 @@ public class JourneySegment {
         }
     }
 
+    public String toGUIString() {
+        TimeUtils timeUtils = new TimeUtils();
+        if (previousStopId == null) {
+            return "Start journey at stop [" + arrivalStopIdCurrentSegment + "] at "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction);
+        } else if (isTransfer) {
+            return "Walk from stop [" + previousStopId + "] (depart after "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at stop ["
+                    + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
+        } else {
+            return "Board at [" + previousStopId + "] (after "
+                    + timeUtils.formatTime(timeAtPrevStopBeforeAction) + ") -> arrive at ["
+                    + arrivalStopIdCurrentSegment + "] at " + timeUtils.formatTime(arrivalTime);
+        }
+    }
+
     public RouteStep toRouteStep(){
         TimeUtils timeUtils = new TimeUtils();
         if(isTransfer){

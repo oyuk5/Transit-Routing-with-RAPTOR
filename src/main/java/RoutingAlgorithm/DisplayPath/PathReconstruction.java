@@ -83,7 +83,7 @@ public class PathReconstruction extends BaseStructures {
             JourneySegment seg = path.get(i);
             route.addRouteStep(seg.toRouteStep());
             System.err.println(seg.toString());
-            GUIRouteDisplayer.getInstance().addToFinalPath(seg.toString());
+            GUIRouteDisplayer.getInstance().addToFinalPath(seg.toGUIString());
         }
         int lastduration =  (finalTotalArrivalTimeSeconds - arrivalTimeAtLastStop)/60;
 
