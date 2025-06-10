@@ -32,10 +32,8 @@ public class TransitData {
     public List<StopData> stopsData;
     public Map<String, Calendar> calendars = new HashMap<>();
     private TimeUtils timeUtils = new TimeUtils();
-
     private FootpathTransfersGenerator footpathTransfersGenerator;
-
-    private static SQL sql;
+    private SQL sql;
 
     private static TransitData instance;
 

@@ -1,5 +1,6 @@
 package RoutingAlgorithm.DisplayPath;
 
+import GUI.Utilities.GUIRouteDisplayer;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Route.RouteStepWalk;
@@ -7,6 +8,7 @@ import RoutingAlgorithm.DataModels.JourneySegment;
 import RoutingAlgorithm.Raptor.BaseStructures;
 import RoutingAlgorithm.Utils.Time.TimeUtils;
 
+import javax.swing.*;
 import java.util.LinkedList;
 import java.util.Map;
 
@@ -57,28 +59,6 @@ public class PathReconstruction extends BaseStructures {
         return path;
     }
 
-    public void printReconstructedPath(LinkedList<JourneySegment> path, Coordinates startCoordinates, int startTimeSeconds, String lastTransitStopId, int arrivalTimeAtLastStop, Coordinates endCoordinates, int finalTotalArrivalTimeSeconds, int finalWalkTimeSeconds) {
-        System.err.println("\n--- Optimal Path ---");
-
-        JourneySegment firstStopSegment = path.peekFirst();
-        System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
-                + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
-                + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
-                + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
-                + timeUtils.formatTime(firstStopSegment.arrivalTime));
-
-        for (int i = 1; i < path.size(); i++) {
-            JourneySegment seg = path.get(i);
-            System.err.println(seg.toString());
-        }
-
-        System.err.println("Walk from stop [" + lastTransitStopId + "] (arrive "
-                + timeUtils.formatTime(arrivalTimeAtLastStop) + ")"
-                + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
-                + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
-                + timeUtils.formatTime(finalTotalArrivalTimeSeconds));
-    }
-
     public RouteResult reconstructedPathResult(LinkedList<JourneySegment> path,
                                                 Coordinates startCoordinates, int startTimeSeconds,
                                                 String lastTransitStopId, int arrivalTimeAtLastStop,
@@ -89,11 +69,13 @@ public class PathReconstruction extends BaseStructures {
 
         JourneySegment firstStopSegment = path.peekFirst();
 
-        System.err.println("Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
+        String walkPath = "Walk from Coordinates (" + String.format("%.5f", startCoordinates.getLatitude())
                 + ", " + String.format("%.5f", startCoordinates.getLongitude()) + ")"
                 + " (start at " + timeUtils.formatTime(startTimeSeconds) + ")"
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
-                + timeUtils.formatTime(firstStopSegment.arrivalTime));
+                + timeUtils.formatTime(firstStopSegment.arrivalTime);
+        System.err.println(walkPath);
+        GUIRouteDisplayer.getInstance().addToFinalPath(walkPath);
 
         int firstduration =  (firstStopSegment.arrivalTime - startTimeSeconds)/60;
         route.addRouteStep(new RouteStepWalk(firstStopSegment.arrivalStopIdCurrentSegment, firstduration, timeUtils.toHourMin(startTimeSeconds)));
@@ -101,18 +83,19 @@ public class PathReconstruction extends BaseStructures {
             JourneySegment seg = path.get(i);
             route.addRouteStep(seg.toRouteStep());
             System.err.println(seg.toString());
+            GUIRouteDisplayer.getInstance().addToFinalPath(seg.toString());
         }
         int lastduration =  (finalTotalArrivalTimeSeconds - arrivalTimeAtLastStop)/60;
 
         route.addRouteStep(new RouteStepWalk(endCoordinates, lastduration, timeUtils.toHourMin(arrivalTimeAtLastStop)));
 
-        System.err.println("Walk from stop [" + lastTransitStopId + "] (arrive "
+        String finalPath = "Walk from stop [" + lastTransitStopId + "] (arrive "
                 + timeUtils.formatTime(arrivalTimeAtLastStop) + ")"
                 + " -> arrive at Coordinates (" + String.format("%.5f", endCoordinates.getLatitude()) + ", "
                 + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
-                + timeUtils.formatTime(finalTotalArrivalTimeSeconds));
-
-
+                + timeUtils.formatTime(finalTotalArrivalTimeSeconds);
+        System.err.println(finalPath);
+        GUIRouteDisplayer.getInstance().addToFinalPath(finalPath);
 
         return route;
     }
