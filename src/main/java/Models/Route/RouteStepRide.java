@@ -51,12 +51,7 @@ public class RouteStepRide extends RouteStep {
     
     @Override
     public String toString() {
-        return "mode: " + this.mode
-                + ", to: " + to
-                + ", duration: " + duration
-                + ", startTime: " + startTime
-                + ", stop: " + stopName
-                + ", route: " + routeInfo.toString();
+        return "At " + startTime + " ride the transport " + routeInfo.getShortname() + " towards "+ routeInfo.getHeadSign() + " to stop " + stopName + " for " + duration + " minutes.";
     }
 
 

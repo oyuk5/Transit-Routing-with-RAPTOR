@@ -28,9 +28,16 @@ public class RouteInfo {
     public  String toString() {
         return (
                 "operator" + operator 
-                + ", shortName" + shortName
-                + ", longName" + longName
+                + ", shortName: " + shortName
+                + ", longName: " + longName
                 + ", headSign" + headSign
         );
+    }
+
+    public String getShortname(){
+        return shortName;
+    }
+    public String getHeadSign(){
+        return headSign;
     }
 }

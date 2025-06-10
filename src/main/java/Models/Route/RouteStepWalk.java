@@ -40,11 +40,7 @@ public class RouteStepWalk extends RouteStep {
                 "startTime", startTime);
     }
     public String toString() {
-        return (
-                "mode: " + mode + 
-                ", to: " + to + 
-                ", duration: " + duration +
-                ", startTime: " + startTime);
+        return ("At " + startTime +" walk to " + to.toString() + " for " + duration + " minutes." );
     }
 
     @Override
