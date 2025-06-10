@@ -1,9 +1,7 @@
 package RoutingAlgorithm.DataModels;
 
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -31,10 +29,12 @@ public class TransitData {
     public List<Stop> stoplist;
     public List<StopData> stopsData;
     public Map<String, Calendar> calendars = new HashMap<>();
+    
+    public Map<String, String> tripToServiceMap = new HashMap<>();
+    
     private TimeUtils timeUtils = new TimeUtils();
     private FootpathTransfersGenerator footpathTransfersGenerator;
-    private SQL sql;
-
+    private static SQL sql;
     private static TransitData instance;
 
     public static void initializeInstance() {
@@ -60,6 +60,7 @@ public class TransitData {
         this.allStopIds = new HashSet<>();
         this.tripsMapById = new HashMap<>();
         this.routeToTripsMap = new HashMap<>();
+        this.tripToServiceMap = new HashMap<>(); 
         this.footpathTransfersGenerator = new FootpathTransfersGenerator();
         StopsActionPanel.chosenStops = new ArrayList<>();
 
@@ -73,6 +74,8 @@ public class TransitData {
         loadRoutesServingStops();
         footpathGraph = footpathTransfersGenerator.generateFootpathTransfers(stopsData);
 
+        loadAllTripToServiceMapping();
+        
         Map<String, List<StopTime>> stopTimesByTripIdMap = loadStopTimesGroupedByTrip();
         Map<String, String> tripIdToRouteIdMap = loadTripToRouteMapping();
         loadTripsByIdsAndRouteToTrips(stopTimesByTripIdMap, tripIdToRouteIdMap);
@@ -133,6 +136,24 @@ public class TransitData {
             }
         } catch (Exception e) {
             System.err.println("Error fetching routes serving stops: " + e.getMessage());
+        }
+    }
+
+    private void loadAllTripToServiceMapping() {
+        System.err.println("Loading all trip to service mappings...");
+        
+        String query = "SELECT trip_id, service_id FROM trips";
+        
+        try (ResultSet rs = sql.getPreparedResultSet(query)) {
+            while (rs.next()) {
+                String tripId = rs.getString("trip_id");
+                String serviceId = rs.getString("service_id");
+                tripToServiceMap.put(tripId, serviceId);
+            }
+            System.err.println("Loaded " + tripToServiceMap.size() + " trip-service mappings total");
+            
+        } catch (Exception e) {
+            System.err.println("Error loading all trip to service mappings: " + e.getMessage());
         }
     }
 
@@ -203,47 +224,33 @@ public class TransitData {
             Map<String, String> tripIdToRouteIdMap) {
         tripsMapById.clear();
         routeToTripsMap.clear();
-        Map<String, String> tripToServiceMap = loadTripToServiceMapping(stopTimesByTripIdMap.keySet());
+        
+        System.err.println("Building trips from loaded data...");
+        int processedTrips = 0;
+        
         for (Map.Entry<String, List<StopTime>> entry : stopTimesByTripIdMap.entrySet()) {
             String tripId = entry.getKey();
             List<StopTime> stopTimes = entry.getValue();
             String routeId = tripIdToRouteIdMap.get(tripId);
+            
             String serviceId = tripToServiceMap.get(tripId);
-            Trip trip = new Trip(tripId, routeId,serviceId, stopTimes);
+            
+            if (serviceId == null) {
+                System.err.println("Warning: No service ID found for trip " + tripId);
+                serviceId = "unknown"; 
+            }
+            
+            Trip trip = new Trip(tripId, routeId, serviceId, stopTimes);
             tripsMapById.put(tripId, trip);
             routeToTripsMap.computeIfAbsent(routeId, k -> new ArrayList<>()).add(trip);
-        }
-    }
-
-    private Map<String, String> loadTripToServiceMapping(Set<String> tripIds) {
-        Map<String, String> tripToServiceMap = new HashMap<>();
-
-        if (tripIds.isEmpty()) {
-            return tripToServiceMap;
-        }
-
-        String placeholders = String.join(",", Collections.nCopies(tripIds.size(), "?"));
-        String query = "SELECT trip_id, service_id FROM trips WHERE trip_id IN (" + placeholders + ")";
-
-        try (PreparedStatement stmt = sql.getPreparedSQL(query)) {
-            int paramIndex = 1;
-            for (String tripId : tripIds) {
-                stmt.setString(paramIndex++, tripId);
+            
+            processedTrips++;
+            if (processedTrips % 1000 == 0) {
+                System.err.println("Processed " + processedTrips + " trips...");
             }
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    String tripId = rs.getString("trip_id");
-                    String serviceId = rs.getString("service_id");
-                    tripToServiceMap.put(tripId, serviceId);
-                }
-            }
-        } catch (Exception e) {
-            System.err.println("Error loading trip to service mapping: " + e.getMessage());
         }
-
-        System.err.println("Loaded service IDs for " + tripToServiceMap.size() + " trips");
-        return tripToServiceMap;
+        
+        System.err.println("Built " + tripsMapById.size() + " trips and " + routeToTripsMap.size() + " routes");
     }
 
     private boolean checkIfChosenStopsContain(String stopId) {
@@ -256,5 +263,4 @@ public class TransitData {
         }
         return contains;
     }
-
 }
