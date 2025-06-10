@@ -1,6 +1,5 @@
 package RoutingAlgorithm.DisplayPath;
 
-import GUI.Utilities.GUIRouteDisplayer;
 import Models.Coordinates;
 import Models.Route.RouteResult;
 import Models.Route.RouteStepWalk;
@@ -75,7 +74,6 @@ public class PathReconstruction extends BaseStructures {
                 + " -> arrive at stop [" + firstStopSegment.arrivalStopIdCurrentSegment + "] at "
                 + timeUtils.formatTime(firstStopSegment.arrivalTime);
         System.err.println(walkPath);
-        GUIRouteDisplayer.getInstance().addToFinalPath(walkPath);
 
         int firstduration =  (firstStopSegment.arrivalTime - startTimeSeconds)/60;
         route.addRouteStep(new RouteStepWalk(firstStopSegment.arrivalStopIdCurrentSegment, firstduration, timeUtils.toHourMin(startTimeSeconds)));
@@ -83,7 +81,6 @@ public class PathReconstruction extends BaseStructures {
             JourneySegment seg = path.get(i);
             route.addRouteStep(seg.toRouteStep());
             System.err.println(seg.toString());
-            GUIRouteDisplayer.getInstance().addToFinalPath(seg.toGUIString());
         }
         int lastduration =  (finalTotalArrivalTimeSeconds - arrivalTimeAtLastStop)/60;
 
@@ -95,7 +92,6 @@ public class PathReconstruction extends BaseStructures {
                 + String.format("%.5f", endCoordinates.getLongitude()) + ") at "
                 + timeUtils.formatTime(finalTotalArrivalTimeSeconds);
         System.err.println(finalPath);
-        GUIRouteDisplayer.getInstance().addToFinalPath(finalPath);
 
         return route;
     }
