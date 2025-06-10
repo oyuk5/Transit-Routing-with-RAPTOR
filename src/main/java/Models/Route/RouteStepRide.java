@@ -51,7 +51,7 @@ public class RouteStepRide extends RouteStep {
     
     @Override
     public String toString() {
-        return "At " + startTime + " ride the transport " + routeInfo.getShortname() + " towards "+ routeInfo.getHeadSign() + " to stop " + stopName + " for " + duration + " minutes.";
+        return "At " + fixTime(startTime) + " ride the transport " + routeInfo.getShortname() + " towards "+ routeInfo.getHeadSign() + " to stop " + stopName + " for " + duration + " minutes.";
     }
 
 
@@ -72,6 +72,12 @@ public class RouteStepRide extends RouteStep {
     @Override
     public int getDuration() {
         return duration;
+    }
+
+    @Override
+    public String getStartTime() {
+        // TODO Auto-generated method stub
+        return startTime;
     }
 
 }

@@ -37,6 +37,25 @@ public class RouteResult {
         for (int i = 0; i < steps.size(); i++) {
             result += steps.get(i).toString() + "\n";
         }
+        RouteStep last = steps.get(steps.size()-1);
+        result += "Arrive at "+ last.getTo().toString() +" at "+ finalPoint(last.getStartTime(), last.getDuration());
         return result;
+    }
+
+    private String finalPoint(String start, int duration){
+        String[] parts = start.split(":");
+        int hours = Integer.parseInt(parts[0]);
+        int minutes = Integer.parseInt(parts[1]);
+
+        if (minutes < 0) minutes = 0;
+        if (minutes > 59) minutes = 59;
+
+        int totalMinutes = hours * 60 + minutes + duration;
+
+        
+        int finalHours = (totalMinutes / 60) % 24;
+        int finalMinutes = totalMinutes % 60;
+
+        return String.format("%02d:%02d", finalHours, finalMinutes);
     }
 }
