@@ -15,6 +15,9 @@ public class GUIRouteDisplayer {
         return instance;
     }
 
+    public void resetFinalPath() {
+        finalPath = "";
+    }
     public void addToFinalPath(String stringToAdd){
         finalPath = finalPath + "\n" + stringToAdd;
     }
