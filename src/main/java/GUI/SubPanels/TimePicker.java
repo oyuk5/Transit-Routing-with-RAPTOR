@@ -7,6 +7,7 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerDateModel;
 import java.util.Date;
 
+//Functionality for picking the time
 public class TimePicker extends JPanel {
  private final JSpinner timeSpinner;
 

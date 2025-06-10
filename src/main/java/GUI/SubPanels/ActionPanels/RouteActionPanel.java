@@ -53,6 +53,7 @@ public class RouteActionPanel extends ActionPanel {
         return "Plan Route";
     }
 
+    //GUI for all buttons related to route details
     @Override
     public void initComponents() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -120,7 +121,8 @@ public class RouteActionPanel extends ActionPanel {
 
         add(routePanel);
     }
-
+ 
+    //Shows steps for route as popup and in command line
     private void planRoute(Coordinates start, Coordinates end, String departureTime, JPanel routePanel) {
         System.out.println("Planning route from " + start + " to " + end + " at " + departureTime);
         try {
@@ -137,6 +139,7 @@ public class RouteActionPanel extends ActionPanel {
         }
     }
 
+    //Draws route on map
     public void drawRoute(Coordinates startingCoordinates, RouteResult result) {
         MediatorGUI mediator = getMediator();
         OverlayController overlay = mediator.getController();

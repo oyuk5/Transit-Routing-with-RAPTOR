@@ -29,6 +29,7 @@ public class ChooseCoordinatePanel extends JPanel implements MapClickListener {
         initComponents();
     }
 
+    //Functionality for entering coordinates by clicking on map
     public void initComponents(){
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
